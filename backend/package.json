@@ -1,21 +1,4 @@
 {
-<<<<<<< HEAD
-  "name": "backend",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "dependencies": {
-    "dotenv": "^17.4.2",
-    "mysql2": "^3.22.2"
-  }
-=======
     "name": "backend",
     "version": "1.0.0",
     "description": "Backend Do An SE104",
@@ -27,5 +10,4 @@
         "cors": "^2.8.6",
         "express": "^5.2.1"
     }
->>>>>>> e7201da5d6478727cbc3cd30535142247d24e9ab
 }
