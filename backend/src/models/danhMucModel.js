@@ -16,7 +16,7 @@ const getTatCaDVT = async () => {
 };
 
 module.exports = {
-    getTatCaQuan, 
-    getTatCaLoaiDaiLy, 
+    getTatCaQuan,
+    getTatCaLoaiDaiLy,
     getTatCaDVT
 };
