@@ -15,7 +15,7 @@ app.use('/api', rootRoutes);
 // Khởi động server chạy ở cổng 5000
 const PORT = 5000;
 app.listen(PORT, () => {
-    console.log(`🚀 Server Backend đang chạy ngon lành tại cổng ${PORT}`);
+    console.log(` Server Backend đang chạy ngon lành tại cổng ${PORT}`);
 });
 
-app.get('/', (req, res) => res.send('🚀 CHÀO MỪNG ĐẾN VỚI BACKEND SE104 CỦA TRÍ!'));
+app.get('/', (req, res) => res.send(' CHÀO MỪNG ĐẾN VỚI BACKEND SE104 CỦA TRÍ!'));
