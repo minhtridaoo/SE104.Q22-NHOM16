@@ -5,7 +5,7 @@ const danhMucController = {
     // ---- QUẢN LÝ QUẬN ----
     getQuan: async (req, res) => {
         try {
-            const danhSach = await danhMucModel.layDanhSachQuan();
+            const danhSach = await danhMucModel.getTatCaQuan();
             return res.status(200).json(danhSach);
         } catch (error) {
             return res.status(500).json({ error: "Lỗi lấy danh sách Quận!" });
@@ -27,7 +27,7 @@ const danhMucController = {
     // ---- QUẢN LÝ LOẠI ĐẠI LÝ ----
     getLoaiDaiLy: async (req, res) => {
         try {
-            const danhSach = await danhMucModel.layDanhSachLoaiDaiLy();
+            const danhSach = await danhMucModel.getTatCaLoaiDaiLy();
             return res.status(200).json(danhSach);
         } catch (error) {
             return res.status(500).json({ error: "Lỗi lấy danh sách Loại Đại Lý!" });
@@ -50,7 +50,7 @@ const danhMucController = {
     // ---- QUẢN LÝ ĐƠN VỊ TÍNH ----
     getDVT: async (req, res) => {
         try {
-            const danhSach = await danhMucModel.layDanhSachDVT();
+            const danhSach = await danhMucModel.getTatCaDVT();
             return res.status(200).json(danhSach);
         } catch (error) {
             return res.status(500).json({ error: "Lỗi lấy danh sách ĐVT!" });
@@ -73,7 +73,7 @@ const danhMucController = {
     // ---- QUẢN LÝ MẶT HÀNG ----
     getMatHang: async (req, res) => {
         try {
-            const danhSach = await danhMucModel.layDanhSachMatHang();
+            const danhSach = await danhMucModel.getTatCaMatHang();
             return res.status(200).json(danhSach);
         } catch (error) {
             return res.status(500).json({ error: "Lỗi lấy danh sách Mặt Hàng!" });

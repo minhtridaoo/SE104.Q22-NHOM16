@@ -4,7 +4,7 @@ const thamSoController = {
     // API: Lấy danh sách quy định
     getThamSo: async (req, res) => {
         try {
-            const danhSach = await thamSoModel.layDanhSachThamSo();
+            const danhSach = await thamSoModel.getTatCaThamSo();
             return res.status(200).json(danhSach);
         } catch (error) {
             console.error("Lỗi lấy Tham Số:", error);

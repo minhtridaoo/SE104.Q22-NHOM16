@@ -25,9 +25,33 @@ const getTatCaMatHang = async () => {
     return rows;
 };
 
+const themQuan = async (tenQuan) => {
+    const [result] = await db.query('INSERT INTO QUAN (TenQuan) VALUES (?)', [tenQuan]);
+    return result;
+};
+
+const themLoaiDaiLy = async (loaiDaily, moTa, noToiDa) => {
+    const [result] = await db.query('INSERT INTO LOAIDAILY (LoaiDaily, MoTa, NoToiDa) VALUES (?, ?, ?)', [loaiDaily, moTa, noToiDa]);
+    return result;
+};
+
+const themDVT = async (tenDVT) => {
+    const [result] = await db.query('INSERT INTO DVT (TenDVT) VALUES (?)', [tenDVT]);
+    return result;
+};
+
+const themMatHang = async (tenMatHang, maDVT) => {
+    const [result] = await db.query('INSERT INTO MATHANG (TenMatHang, MaDVT, SoLuongHang) VALUES (?, ?, 0)', [tenMatHang, maDVT]);
+    return result;
+};
+
 module.exports = {
     getTatCaQuan,
     getTatCaLoaiDaiLy,
     getTatCaDVT,
-    getTatCaMatHang
+    getTatCaMatHang,
+    themQuan,
+    themLoaiDaiLy,
+    themDVT,
+    themMatHang
 };

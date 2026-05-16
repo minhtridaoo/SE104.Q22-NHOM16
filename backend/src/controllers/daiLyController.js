@@ -24,7 +24,13 @@ const daiLyController = {
 
             // Lưu xuống Database
             const result = await daiLyModel.themDaiLy({
-                loaiDaily, tenDaiLy, dienThoai, diaChi, ngayTiepNhan, maQuan, email
+                LoaiDaily: loaiDaily,
+                TenDaiLy: tenDaiLy,
+                DienThoai: dienThoai,
+                DiaChi: diaChi,
+                NgayTiepNhan: ngayTiepNhan,
+                MaQuan: maQuan,
+                Email: email
             });
 
             return res.status(200).json({
@@ -47,7 +53,7 @@ const daiLyController = {
     // API: Lấy danh sách (Tra cứu)
     traCuuDaiLy: async (req, res) => {
         try {
-            const danhSach = await daiLyModel.layDanhSachDaiLy();
+            const danhSach = await daiLyModel.getDanhSachDaiLy();
             return res.status(200).json({
                 message: "Lấy danh sách thành công!",
                 soLuong: danhSach.length,
