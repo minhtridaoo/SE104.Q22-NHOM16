@@ -1,14 +1,16 @@
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import { useNavigate } from 'react-router';
+import { apiFetch } from '../../../utils/api';
 
 interface User {
+  id: number;
   username: string;
   role: string;
+  token: string;
 }
 
 interface AuthContextType {
   user: User | null;
-  login: (username: string) => void;
+  login: (tenDangNhap: string, matKhau: string) => Promise<void>;
   logout: () => void;
 }
 
@@ -27,8 +29,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setLoading(false);
   }, []);
 
-  const login = (username: string) => {
-    const newUser = { username, role: 'Admin' };
+  const login = async (tenDangNhap: string, matKhau: string) => {
+    // Gọi API đăng nhập thật từ Backend
+    const res = await apiFetch<any>('/auth/dangnhap', {
+      method: 'POST',
+      body: JSON.stringify({ tenDangNhap, matKhau })
+    });
+
+    const newUser: User = {
+      id: res.thongTinUser.id,
+      username: res.thongTinUser.ten,
+      role: res.thongTinUser.quyen,
+      token: res.token
+    };
+    
     setUser(newUser);
     localStorage.setItem('agency_management_user', JSON.stringify(newUser));
   };

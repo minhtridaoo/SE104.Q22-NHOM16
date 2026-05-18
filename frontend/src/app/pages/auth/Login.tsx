@@ -4,9 +4,10 @@ import { Navigate, useNavigate } from "react-router";
 import { Lock, User } from "lucide-react";
 
 export function Login() {
-  const [username, setUsername] = useState("admin");
-  const [password, setPassword] = useState("123456");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const { login, user } = useAuth();
   const navigate = useNavigate();
 
@@ -15,16 +16,18 @@ export function Login() {
     return <Navigate to="/" replace />;
   }
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setLoading(true);
 
-    // Mock authentication check
-    if (username === "admin" && password === "123456") {
-      login(username);
+    try {
+      await login(username, password);
       navigate("/");
-    } else {
-      setError("Tài khoản hoặc mật khẩu không chính xác");
+    } catch (err: any) {
+      setError(err.message || "Tài khoản hoặc mật khẩu không chính xác");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -46,7 +49,7 @@ export function Login() {
         <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10 border border-gray-200">
           <form className="space-y-6" onSubmit={handleLogin}>
             {error && (
-              <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md text-sm">
+              <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md text-sm whitespace-pre-line">
                 {error}
               </div>
             )}
@@ -65,7 +68,7 @@ export function Login() {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   className="block w-full pl-10 sm:text-sm border-gray-300 rounded-md px-3 py-2 border focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="admin"
+                  placeholder="Nhập tên đăng nhập"
                 />
               </div>
             </div>
@@ -84,37 +87,18 @@ export function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="block w-full pl-10 sm:text-sm border-gray-300 rounded-md px-3 py-2 border focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="123456"
+                  placeholder="Nhập mật khẩu"
                 />
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div className="flex items-center">
-                <input
-                  id="remember-me"
-                  name="remember-me"
-                  type="checkbox"
-                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                />
-                <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-900">
-                  Ghi nhớ đăng nhập
-                </label>
-              </div>
-
-              <div className="text-sm">
-                <a href="#" className="font-medium text-blue-600 hover:text-blue-500">
-                  Quên mật khẩu?
-                </a>
               </div>
             </div>
 
             <div>
               <button
                 type="submit"
-                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                disabled={loading}
+                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
               >
-                Đăng nhập
+                {loading ? "Đang đăng nhập..." : "Đăng nhập"}
               </button>
             </div>
           </form>
