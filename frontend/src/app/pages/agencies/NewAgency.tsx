@@ -1,76 +1,88 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { apiFetch } from "../../../../utils/api";
 
 export function NewAgency() {
+  const [quanList, setQuanList] = useState<any[]>([]);
+  const [loaiList, setLoaiList] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState({ type: '', text: '' });
+
   const [formData, setFormData] = useState({
-    name: "",
-    typeId: "Loại 1",
-    phone: "",
-    address: "",
-    districtId: "Quận 1",
+    tenDaiLy: "",
+    loaiDaily: "",
+    dienThoai: "",
+    diaChi: "",
+    maQuan: "",
     email: "",
-    receiveDate: new Date().toISOString().split("T")[0]
+    ngayTiepNhan: new Date().toISOString().split("T")[0]
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Lấy danh sách Quận và Loại Đại Lý từ Backend
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [quan, loai] = await Promise.all([
+          apiFetch<any[]>('/danhmuc/quan'),
+          apiFetch<any[]>('/danhmuc/loaidaily')
+        ]);
+        setQuanList(quan);
+        setLoaiList(loai);
+        if (loai.length > 0) setFormData(prev => ({ ...prev, loaiDaily: String(loai[0].MaLoaiDaily) }));
+        if (quan.length > 0) setFormData(prev => ({ ...prev, maQuan: String(quan[0].MaQuan) }));
+      } catch (err: any) {
+        setMessage({ type: 'error', text: 'Không thể tải dữ liệu danh mục: ' + err.message });
+      }
+    };
+    fetchData();
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // Save to localStorage
-    const saved = localStorage.getItem('agencies');
-    const existing = saved ? JSON.parse(saved) : [
-      { id: "DL01", name: "Đại lý A", type: "Loại 1", district: "Quận 1", debt: 1500000, address: "123 Nguyễn Thị Minh Khai, Quận 1", phone: "0901234567", email: "dailyA@example.com" },
-      { id: "DL02", name: "Đại lý B", type: "Loại 2", district: "Quận 3", debt: 500000, address: "456 Lê Lợi, Quận 1", phone: "0902345678", email: "dailyB@example.com" },
-      { id: "DL03", name: "Đại lý C", type: "Loại 1", district: "Tân Bình", debt: 0, address: "789 Trần Hưng Đạo, Quận 5", phone: "0903456789", email: "dailyC@example.com" },
-      { id: "DL04", name: "Đại lý D", type: "Loại 2", district: "Quận 1", debt: 2000000, address: "111 Hai Bà Trưng, Quận 1", phone: "0904567890", email: "dailyD@example.com" },
-    ];
-    
-    const getInitials = (name: string) => {
-      // Get the first letter of each word and uppercase it.
-      return name.split(' ').map(w => w.charAt(0).toUpperCase()).join('');
-    };
-    
-    const getTypeCode = (type: string) => type === 'Loại 1' ? 'L1' : 'L2';
-    const getDateCode = (date: string) => date.replace(/-/g, '').slice(2);
-    
-    // Generate base ID
-    let newId = `${getInitials(formData.name)}-${getTypeCode(formData.typeId)}-${getDateCode(formData.receiveDate)}`;
-    
-    // Handle duplicates
-    let counter = 1;
-    let finalId = newId;
-    while(existing.some((a: any) => a.id === finalId)) {
-      finalId = `${newId}-${counter}`;
-      counter++;
+    setLoading(true);
+    setMessage({ type: '', text: '' });
+
+    try {
+      await apiFetch('/daily/them', {
+        method: 'POST',
+        body: JSON.stringify({
+          tenDaiLy: formData.tenDaiLy,
+          loaiDaily: Number(formData.loaiDaily),
+          dienThoai: formData.dienThoai,
+          diaChi: formData.diaChi,
+          maQuan: Number(formData.maQuan),
+          email: formData.email,
+          ngayTiepNhan: formData.ngayTiepNhan
+        })
+      });
+      
+      setMessage({ type: 'success', text: 'Thêm đại lý thành công!' });
+      setFormData({
+        tenDaiLy: "",
+        loaiDaily: loaiList.length > 0 ? String(loaiList[0].MaLoaiDaily) : "",
+        dienThoai: "",
+        diaChi: "",
+        maQuan: quanList.length > 0 ? String(quanList[0].MaQuan) : "",
+        email: "",
+        ngayTiepNhan: new Date().toISOString().split("T")[0]
+      });
+    } catch (err: any) {
+      setMessage({ type: 'error', text: err.message });
+    } finally {
+      setLoading(false);
     }
-    
-    const newAgency = {
-      id: finalId,
-      name: formData.name,
-      type: formData.typeId,
-      district: formData.districtId,
-      address: formData.address,
-      phone: formData.phone,
-      email: formData.email,
-      debt: 0
-    };
-    
-    localStorage.setItem('agencies', JSON.stringify([...existing, newAgency]));
-    alert("Thêm đại lý thành công!");
-    
-    // Reset form
-    setFormData({
-      name: "",
-      typeId: "Loại 1",
-      phone: "",
-      address: "",
-      districtId: "Quận 1",
-      email: "",
-      receiveDate: new Date().toISOString().split("T")[0]
-    });
   };
 
   return (
     <div className="max-w-4xl">
       <h1 className="text-2xl font-bold text-gray-900 mb-6">Tiếp nhận đại lý</h1>
+
+      {message.text && (
+        <div className={`mb-4 px-4 py-3 rounded-md text-sm ${
+          message.type === 'success' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'
+        }`}>
+          {message.text}
+        </div>
+      )}
 
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
         <div className="p-6">
@@ -80,8 +92,8 @@ export function NewAgency() {
                 <label className="block text-sm font-medium text-gray-700 mb-1">Tên đại lý</label>
                 <input 
                   type="text" 
-                  value={formData.name}
-                  onChange={(e) => setFormData({...formData, name: e.target.value})}
+                  value={formData.tenDaiLy}
+                  onChange={(e) => setFormData({...formData, tenDaiLy: e.target.value})}
                   className="block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:text-sm"
                   placeholder="Nhập tên đại lý"
                   required
@@ -91,12 +103,15 @@ export function NewAgency() {
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Loại đại lý</label>
                 <select 
-                  value={formData.typeId}
-                  onChange={(e) => setFormData({...formData, typeId: e.target.value})}
+                  value={formData.loaiDaily}
+                  onChange={(e) => setFormData({...formData, loaiDaily: e.target.value})}
                   className="block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:text-sm"
                 >
-                  <option value="Loại 1">Loại 1</option>
-                  <option value="Loại 2">Loại 2</option>
+                  {loaiList.map((loai: any) => (
+                    <option key={loai.MaLoaiDaily} value={loai.MaLoaiDaily}>
+                      {loai.LoaiDaily} (Nợ tối đa: {new Intl.NumberFormat('vi-VN').format(loai.NoToiDa)})
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -104,11 +119,10 @@ export function NewAgency() {
                 <label className="block text-sm font-medium text-gray-700 mb-1">Điện thoại</label>
                 <input 
                   type="text" 
-                  value={formData.phone}
-                  onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                  value={formData.dienThoai}
+                  onChange={(e) => setFormData({...formData, dienThoai: e.target.value})}
                   className="block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:text-sm"
                   placeholder="Nhập số điện thoại"
-                  required
                 />
               </div>
 
@@ -116,25 +130,23 @@ export function NewAgency() {
                 <label className="block text-sm font-medium text-gray-700 mb-1">Địa chỉ</label>
                 <input 
                   type="text" 
-                  value={formData.address}
-                  onChange={(e) => setFormData({...formData, address: e.target.value})}
+                  value={formData.diaChi}
+                  onChange={(e) => setFormData({...formData, diaChi: e.target.value})}
                   className="block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:text-sm"
                   placeholder="Nhập địa chỉ"
-                  required
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Quận</label>
                 <select 
-                  value={formData.districtId}
-                  onChange={(e) => setFormData({...formData, districtId: e.target.value})}
+                  value={formData.maQuan}
+                  onChange={(e) => setFormData({...formData, maQuan: e.target.value})}
                   className="block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:text-sm"
                 >
-                  <option value="Quận 1">Quận 1</option>
-                  <option value="Quận 2">Quận 2</option>
-                  <option value="Quận 3">Quận 3</option>
-                  <option value="Quận Tân Bình">Quận Tân Bình</option>
+                  {quanList.map((q: any) => (
+                    <option key={q.MaQuan} value={q.MaQuan}>{q.TenQuan}</option>
+                  ))}
                 </select>
               </div>
 
@@ -154,8 +166,8 @@ export function NewAgency() {
                 <label className="block text-sm font-medium text-gray-700 mb-1">Ngày tiếp nhận</label>
                 <input 
                   type="date" 
-                  value={formData.receiveDate}
-                  onChange={(e) => setFormData({...formData, receiveDate: e.target.value})}
+                  value={formData.ngayTiepNhan}
+                  onChange={(e) => setFormData({...formData, ngayTiepNhan: e.target.value})}
                   className="block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:text-sm text-gray-700"
                   required
                 />
@@ -165,9 +177,10 @@ export function NewAgency() {
             <div className="pt-4 flex justify-start">
               <button 
                 type="submit" 
-                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md font-medium text-sm transition-colors"
+                disabled={loading}
+                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md font-medium text-sm transition-colors disabled:opacity-50"
               >
-                Thêm đại lý
+                {loading ? "Đang xử lý..." : "Thêm đại lý"}
               </button>
             </div>
           </form>

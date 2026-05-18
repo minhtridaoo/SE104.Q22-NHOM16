@@ -6,32 +6,218 @@ import {
   PackageSearch,
   Send,
   Banknote,
-  BarChart3,
   Menu,
   Bell,
-  UserCircle,
-  FileText,
   List,
   UserPlus,
   TrendingDown,
   TrendingUp,
-  FilePlus,
   LogOut,
   PackagePlus,
   Receipt,
   ChevronDown,
   User,
-  Key
+  Key,
+  X,
+  Eye,
+  EyeOff,
+  CheckCircle2,
+  AlertCircle,
+  Info
 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import clsx from "clsx";
 import { useAuth } from "../contexts/AuthContext";
+import { apiFetch } from "../../../utils/api";
 
+// ============ MODAL ĐỔI MẬT KHẨU ============
+function ChangePasswordModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [matKhauCu, setMatKhauCu] = useState("");
+  const [matKhauMoi, setMatKhauMoi] = useState("");
+  const [xacNhan, setXacNhan] = useState("");
+  const [showOld, setShowOld] = useState(false);
+  const [showNew, setShowNew] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [msg, setMsg] = useState({ type: "", text: "" });
+
+  if (!open) return null;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMsg({ type: "", text: "" });
+
+    if (matKhauMoi.length < 4) { setMsg({ type: "error", text: "Mật khẩu mới phải có ít nhất 4 ký tự!" }); return; }
+    if (matKhauMoi !== xacNhan) { setMsg({ type: "error", text: "Mật khẩu xác nhận không khớp!" }); return; }
+
+    setLoading(true);
+    try {
+      await apiFetch("/auth/doimatkhau", {
+        method: "PUT",
+        body: JSON.stringify({ matKhauCu, matKhauMoi }),
+      });
+      setMsg({ type: "success", text: "Đổi mật khẩu thành công!" });
+      setMatKhauCu(""); setMatKhauMoi(""); setXacNhan("");
+      setTimeout(onClose, 1500);
+    } catch (err: any) {
+      setMsg({ type: "error", text: err.message });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+      <div className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden">
+        <div className="flex justify-between items-center px-6 py-4 border-b bg-gray-50">
+          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2"><Key size={20} className="text-blue-600" /> Đổi mật khẩu</h2>
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 p-1 rounded hover:bg-gray-100"><X size={20} /></button>
+        </div>
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          {msg.text && (
+            <div className={clsx("px-4 py-3 rounded-lg text-sm flex items-start gap-2", msg.type === "success" ? "bg-green-50 text-green-700 border border-green-200" : "bg-red-50 text-red-700 border border-red-200")}>
+              {msg.type === "success" ? <CheckCircle2 size={16} className="mt-0.5 shrink-0" /> : <AlertCircle size={16} className="mt-0.5 shrink-0" />}
+              <span>{msg.text}</span>
+            </div>
+          )}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Mật khẩu hiện tại</label>
+            <div className="relative">
+              <input type={showOld ? "text" : "password"} value={matKhauCu} onChange={(e) => setMatKhauCu(e.target.value)} required
+                className="block w-full rounded-lg border border-gray-300 px-3 py-2 pr-10 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Nhập mật khẩu hiện tại" />
+              <button type="button" onClick={() => setShowOld(!showOld)} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1">
+                {showOld ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Mật khẩu mới</label>
+            <div className="relative">
+              <input type={showNew ? "text" : "password"} value={matKhauMoi} onChange={(e) => setMatKhauMoi(e.target.value)} required
+                className="block w-full rounded-lg border border-gray-300 px-3 py-2 pr-10 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Tối thiểu 4 ký tự" />
+              <button type="button" onClick={() => setShowNew(!showNew)} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1">
+                {showNew ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Xác nhận mật khẩu mới</label>
+            <input type="password" value={xacNhan} onChange={(e) => setXacNhan(e.target.value)} required
+              className="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Nhập lại mật khẩu mới" />
+          </div>
+          <div className="flex justify-end gap-3 pt-2">
+            <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Hủy</button>
+            <button type="submit" disabled={loading} className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50">
+              {loading ? "Đang xử lý..." : "Đổi mật khẩu"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+// ============ MODAL HỒ SƠ CÁ NHÂN ============
+function ProfileModal({ open, onClose, user }: { open: boolean; onClose: () => void; user: any }) {
+  if (!open || !user) return null;
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+      <div className="bg-white rounded-xl shadow-2xl w-full max-w-sm overflow-hidden">
+        <div className="flex justify-between items-center px-6 py-4 border-b bg-gray-50">
+          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2"><User size={20} className="text-blue-600" /> Hồ sơ cá nhân</h2>
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 p-1 rounded hover:bg-gray-100"><X size={20} /></button>
+        </div>
+        <div className="p-6">
+          <div className="flex flex-col items-center mb-6">
+            <div className="h-20 w-20 rounded-full bg-blue-100 flex items-center justify-center border-2 border-blue-200 text-blue-700 mb-3">
+              <span className="font-bold text-3xl">{(user.username || "A").charAt(0).toUpperCase()}</span>
+            </div>
+            <h3 className="text-lg font-bold text-gray-900">{user.username}</h3>
+            <span className="text-sm text-gray-500 mt-0.5">{user.role === "ADMIN" ? "Quản trị viên" : "Nhân viên"}</span>
+          </div>
+          <div className="space-y-3 text-sm">
+            <div className="flex justify-between items-center py-2 border-b border-gray-100">
+              <span className="text-gray-500">Mã tài khoản:</span>
+              <span className="font-medium text-gray-900">TK-{String(user.id).padStart(3, "0")}</span>
+            </div>
+            <div className="flex justify-between items-center py-2 border-b border-gray-100">
+              <span className="text-gray-500">Tên đăng nhập:</span>
+              <span className="font-medium text-gray-900">{user.username}</span>
+            </div>
+            <div className="flex justify-between items-center py-2 border-b border-gray-100">
+              <span className="text-gray-500">Quyền:</span>
+              <span className={clsx("px-2 py-0.5 rounded-full text-xs font-medium", user.role === "ADMIN" ? "bg-blue-100 text-blue-700" : "bg-gray-100 text-gray-700")}>
+                {user.role === "ADMIN" ? "ADMIN" : "USER"}
+              </span>
+            </div>
+          </div>
+        </div>
+        <div className="px-6 py-4 border-t bg-gray-50 flex justify-end">
+          <button onClick={onClose} className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Đóng</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============ POPUP THÔNG BÁO ============
+function NotificationPopup({ open, onClose, anchorRef }: { open: boolean; onClose: () => void; anchorRef: React.RefObject<HTMLElement | null> }) {
+  const popupRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleClick = (e: MouseEvent) => {
+      if (popupRef.current && !popupRef.current.contains(e.target as Node) && anchorRef.current && !anchorRef.current.contains(e.target as Node)) {
+        onClose();
+      }
+    };
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, [open, onClose, anchorRef]);
+
+  if (!open) return null;
+
+  const notifications = [
+    { id: 1, text: "Hệ thống đã kết nối thành công với Backend.", time: "Vừa xong", type: "success" },
+    { id: 2, text: "Chào mừng bạn đến với Agency Pro Max 16!", time: "Hôm nay", type: "info" },
+  ];
+
+  return (
+    <div ref={popupRef} className="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-gray-200 z-50 overflow-hidden">
+      <div className="px-4 py-3 bg-gray-50 border-b flex justify-between items-center">
+        <h3 className="font-semibold text-gray-900 text-sm">Thông báo</h3>
+        <span className="text-xs text-gray-500">{notifications.length} thông báo</span>
+      </div>
+      <div className="max-h-64 overflow-y-auto divide-y divide-gray-100">
+        {notifications.map((n) => (
+          <div key={n.id} className="px-4 py-3 hover:bg-gray-50 transition-colors cursor-pointer">
+            <div className="flex items-start gap-3">
+              <div className={clsx("mt-0.5 shrink-0 rounded-full p-1", n.type === "success" ? "bg-green-100 text-green-600" : "bg-blue-100 text-blue-600")}>
+                {n.type === "success" ? <CheckCircle2 size={14} /> : <Info size={14} />}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm text-gray-700">{n.text}</p>
+                <p className="text-xs text-gray-400 mt-1">{n.time}</p>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="px-4 py-2.5 bg-gray-50 border-t text-center">
+        <span className="text-xs text-gray-400">Đã hiện tất cả thông báo</span>
+      </div>
+    </div>
+  );
+}
+
+// ============ LAYOUT CHÍNH ============
 export function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [showProfile, setShowProfile] = useState(false);
+  const [showChangePass, setShowChangePass] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
-  const location = useLocation();
+  const notifRef = useRef<HTMLButtonElement>(null);
   const navigate = useNavigate();
   const { user, logout } = useAuth();
 
@@ -92,6 +278,7 @@ export function Layout() {
             <NavLink
               key={index}
               to={item.to}
+              end={item.to === "/"}
               title={!sidebarOpen ? item.label : undefined}
               className={({ isActive }) =>
                 clsx(
@@ -116,45 +303,55 @@ export function Layout() {
         <header className="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-6 flex-shrink-0">
           <div className="flex-1"></div>
           <div className="flex items-center gap-5">
-            <button className="text-gray-500 hover:text-gray-700 relative p-1 transition-colors rounded-full hover:bg-gray-100">
-              <Bell size={20} />
-              <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white"></span>
-            </button>
+            {/* Nút Thông Báo */}
+            <div className="relative">
+              <button 
+                ref={notifRef}
+                onClick={() => { setNotifOpen(!notifOpen); setUserMenuOpen(false); }}
+                className="text-gray-500 hover:text-gray-700 relative p-1.5 transition-colors rounded-full hover:bg-gray-100"
+              >
+                <Bell size={20} />
+                <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white"></span>
+              </button>
+              <NotificationPopup open={notifOpen} onClose={() => setNotifOpen(false)} anchorRef={notifRef} />
+            </div>
+
+            {/* User Menu */}
             <div className="relative border-l border-gray-200 pl-5" ref={userMenuRef}>
               <button 
-                onClick={() => setUserMenuOpen(!userMenuOpen)}
+                onClick={() => { setUserMenuOpen(!userMenuOpen); setNotifOpen(false); }}
                 className="flex items-center gap-2 hover:bg-gray-50 p-1.5 pr-2 rounded-lg transition-colors focus:outline-none"
               >
                 <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center border border-blue-200 text-blue-700">
                   <span className="font-semibold text-sm">
-                    {(user?.username || "Admin").charAt(0).toUpperCase()}
+                    {(user?.username || "A").charAt(0).toUpperCase()}
                   </span>
                 </div>
                 <div className="flex flex-col items-start hidden sm:flex">
                   <span className="text-sm font-semibold text-gray-700 leading-tight">
-                    {user?.username || "Nguyễn Văn A"}
+                    {user?.username || "Admin"}
                   </span>
-                  <span className="text-xs text-gray-500">Quản trị viên</span>
+                  <span className="text-xs text-gray-500">{user?.role === "ADMIN" ? "Quản trị viên" : "Nhân viên"}</span>
                 </div>
                 <ChevronDown size={16} className={`text-gray-400 transition-transform ${userMenuOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {/* Dropdown Menu */}
               {userMenuOpen && (
-                <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-100 py-1 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+                <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-100 py-1 z-50">
                   <div className="px-4 py-3 border-b border-gray-100 sm:hidden">
                     <p className="text-sm font-medium text-gray-900 truncate">
-                      {user?.username || "Nguyễn Văn A"}
+                      {user?.username || "Admin"}
                     </p>
-                    <p className="text-xs text-gray-500 truncate">Quản trị viên</p>
+                    <p className="text-xs text-gray-500 truncate">{user?.role === "ADMIN" ? "Quản trị viên" : "Nhân viên"}</p>
                   </div>
                   
                   <div className="py-1">
-                    <button onClick={() => setUserMenuOpen(false)} className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2 transition-colors">
+                    <button onClick={() => { setUserMenuOpen(false); setShowProfile(true); }} className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2 transition-colors">
                       <User size={16} className="text-gray-400" />
                       Hồ sơ cá nhân
                     </button>
-                    <button onClick={() => setUserMenuOpen(false)} className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2 transition-colors">
+                    <button onClick={() => { setUserMenuOpen(false); setShowChangePass(true); }} className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2 transition-colors">
                       <Key size={16} className="text-gray-400" />
                       Đổi mật khẩu
                     </button>
@@ -187,6 +384,10 @@ export function Layout() {
           <Outlet />
         </main>
       </div>
+
+      {/* Modals */}
+      <ProfileModal open={showProfile} onClose={() => setShowProfile(false)} user={user} />
+      <ChangePasswordModal open={showChangePass} onClose={() => setShowChangePass(false)} />
     </div>
   );
 }
