@@ -90,6 +90,50 @@ const giaoDichController = {
             console.error("Lỗi Lập Phiếu Thu:", error.message);
             return res.status(400).json({ error: error.message || "Lỗi Server khi lập phiếu thu!" });
         }
+    },
+
+    // 4. API: LẤY DANH SÁCH PHIẾU NHẬP (MỚI THÊM)
+    getDanhSachPhieuNhap: async (req, res) => {
+        try {
+            const data = await giaoDichModel.getDanhSachPhieuNhap();
+            return res.status(200).json({ data });
+        } catch (error) {
+            console.error("Lỗi lấy DS phiếu nhập:", error);
+            return res.status(500).json({ error: "Lỗi lấy danh sách phiếu nhập!" });
+        }
+    },
+
+    // 5. API: LẤY DANH SÁCH PHIẾU XUẤT (MỚI THÊM)
+    getDanhSachPhieuXuat: async (req, res) => {
+        try {
+            const data = await giaoDichModel.getDanhSachPhieuXuat();
+            return res.status(200).json({ data });
+        } catch (error) {
+            console.error("Lỗi lấy DS phiếu xuất:", error);
+            return res.status(500).json({ error: "Lỗi lấy danh sách phiếu xuất!" });
+        }
+    },
+
+    // 6. API: LẤY DANH SÁCH PHIẾU THU (MỚI THÊM)
+    getDanhSachPhieuThu: async (req, res) => {
+        try {
+            const data = await giaoDichModel.getDanhSachPhieuThu();
+            return res.status(200).json({ data });
+        } catch (error) {
+            console.error("Lỗi lấy DS phiếu thu:", error);
+            return res.status(500).json({ error: "Lỗi lấy danh sách phiếu thu!" });
+        }
+    },
+
+    // 7. API: THỐNG KÊ DASHBOARD (MỚI THÊM)
+    getThongKe: async (req, res) => {
+        try {
+            const data = await giaoDichModel.getThongKe();
+            return res.status(200).json(data);
+        } catch (error) {
+            console.error("Lỗi thống kê:", error);
+            return res.status(500).json({ error: "Lỗi lấy dữ liệu thống kê!" });
+        }
     }
 };
 
