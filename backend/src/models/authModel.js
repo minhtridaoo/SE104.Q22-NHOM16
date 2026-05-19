@@ -9,6 +9,13 @@ const authModel = {
         return rows[0]; // Trả về tài khoản đầu tiên tìm thấy, không có thì ra undefined
     },
 
+    // Tìm tài khoản bằng ID (Mã Tài Khoản)
+    timTaiKhoanTheoId: async (maTaiKhoan) => {
+        const sql = 'SELECT * FROM TAIKHOAN WHERE MaTaiKhoan = ?';
+        const [rows] = await db.query(sql, [maTaiKhoan]);
+        return rows[0];
+    },
+
     // Tạo tài khoản mới (Hash mật khẩu bằng bcrypt)
     taoTaiKhoan: async (tenDangNhap, matKhau) => {
         const hash = await bcrypt.hash(matKhau, 10);

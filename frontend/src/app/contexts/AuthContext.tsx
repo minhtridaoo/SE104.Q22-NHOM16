@@ -1,12 +1,6 @@
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { apiFetch } from '../../../utils/api';
-
-interface User {
-  id: number;
-  username: string;
-  role: string;
-  token: string;
-}
+import type { User, LoginResponse } from '../../../types';
 
 interface AuthContextType {
   user: User | null;
@@ -24,14 +18,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Check local storage for existing session
     const storedUser = localStorage.getItem('agency_management_user');
     if (storedUser) {
-      setUser(JSON.parse(storedUser));
+      try {
+        setUser(JSON.parse(storedUser));
+      } catch {
+        localStorage.removeItem('agency_management_user');
+      }
     }
     setLoading(false);
   }, []);
 
   const login = async (tenDangNhap: string, matKhau: string) => {
     // Gọi API đăng nhập thật từ Backend
-    const res = await apiFetch<any>('/auth/dangnhap', {
+    const res = await apiFetch<LoginResponse>('/auth/dangnhap', {
       method: 'POST',
       body: JSON.stringify({ tenDangNhap, matKhau })
     });
@@ -39,7 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const newUser: User = {
       id: res.thongTinUser.id,
       username: res.thongTinUser.ten,
-      role: res.thongTinUser.quyen,
+      role: res.thongTinUser.quyen as 'ADMIN' | 'USER',
       token: res.token
     };
     

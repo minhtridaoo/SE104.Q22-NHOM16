@@ -1,19 +1,31 @@
 import { useState, useEffect } from "react";
 import { Save, Plus, Trash2 } from "lucide-react";
 import { apiFetch } from "../../../../utils/api";
+import type { MatHang } from "../../../../types";
+
+interface ImportItem {
+  id: number;
+  maMatHang: number;
+  tenMatHang: string;
+  tenDVT: string;
+  soLuong: string | number;
+  donGia: string | number;
+  thanhTien: number;
+}
 
 export function ImportReceipt() {
-  const [availableItems, setAvailableItems] = useState<any[]>([]);
+  const [availableItems, setAvailableItems] = useState<MatHang[]>([]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
 
   useEffect(() => {
     const fetchItems = async () => {
       try {
-        const data = await apiFetch<any[]>('/danhmuc/mathang');
+        const data = await apiFetch<MatHang[]>('/danhmuc/mathang');
         setAvailableItems(data);
-      } catch (err: any) {
-        console.error("Lỗi tải mặt hàng:", err.message);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : "Lỗi không xác định";
+        console.error("Lỗi tải mặt hàng:", msg);
       }
     };
     fetchItems();
@@ -23,8 +35,8 @@ export function ImportReceipt() {
     date: new Date().toISOString().split("T")[0]
   });
 
-  const [items, setItems] = useState([
-    { id: 1, maMatHang: 0, tenMatHang: "", tenDVT: "", soLuong: "" as string | number, donGia: "" as string | number, thanhTien: 0 },
+  const [items, setItems] = useState<ImportItem[]>([
+    { id: 1, maMatHang: 0, tenMatHang: "", tenDVT: "", soLuong: "", donGia: "", thanhTien: 0 },
   ]);
 
   // Khi có mặt hàng, set mặc định cho dòng đầu
@@ -72,8 +84,9 @@ export function ImportReceipt() {
         })
       });
       setMessage({ type: 'success', text: 'Lập phiếu nhập thành công!' });
-    } catch (err: any) {
-      setMessage({ type: 'error', text: err.message });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Lỗi không xác định";
+      setMessage({ type: 'error', text: msg });
     } finally {
       setLoading(false);
     }

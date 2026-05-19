@@ -1,25 +1,39 @@
 import { useState, useEffect } from "react";
 import { Save, Plus, Trash2 } from "lucide-react";
 import { apiFetch } from "../../../../utils/api";
+import type { DaiLy, MatHang, ApiListResponse } from "../../../../types";
+
+interface ExportItem {
+  id: number;
+  maMatHang: number;
+  tenMatHang: string;
+  tenDVT: string;
+  soLuong: string | number;
+  donGia: number;
+  thanhTien: number;
+}
 
 export function ExportReceipt() {
-  const [agencies, setAgencies] = useState<any[]>([]);
-  const [availableItems, setAvailableItems] = useState<any[]>([]);
+  const [agencies, setAgencies] = useState<DaiLy[]>([]);
+  const [availableItems, setAvailableItems] = useState<MatHang[]>([]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
   const [formData, setFormData] = useState({ maDL: 0, date: new Date().toISOString().split("T")[0], amountPaid: "" as number | string });
-  const [items, setItems] = useState<any[]>([]);
+  const [items, setItems] = useState<ExportItem[]>([]);
 
   useEffect(() => {
     (async () => {
       try {
-        const [agRes, itemRes] = await Promise.all([apiFetch<any>('/daily/danhsach'), apiFetch<any[]>('/danhmuc/mathang')]);
+        const [agRes, itemRes] = await Promise.all([
+          apiFetch<ApiListResponse<DaiLy>>('/daily/danhsach'),
+          apiFetch<MatHang[]>('/danhmuc/mathang')
+        ]);
         const ag = agRes.data || [];
         setAgencies(ag);
         setAvailableItems(itemRes);
         if (ag.length > 0) setFormData(p => ({ ...p, maDL: ag[0].MaDaiLy }));
         if (itemRes.length > 0) setItems([{ id: 1, maMatHang: itemRes[0].MaMatHang, tenMatHang: itemRes[0].TenMatHang, tenDVT: itemRes[0].TenDVT, soLuong: "", donGia: itemRes[0].DonGiaXuat || 0, thanhTien: 0 }]);
-      } catch (err: any) { console.error(err); }
+      } catch (err) { console.error(err); }
     })();
   }, []);
 
@@ -43,7 +57,10 @@ export function ExportReceipt() {
         chiTietXuat: items.map(i => ({ MaMatHang: i.maMatHang, SoLuongXuat: Number(i.soLuong), ThanhTien: Number(i.soLuong) * Number(i.donGia) }))
       })});
       setMessage({ type: 'success', text: 'Lập phiếu xuất thành công!' });
-    } catch (err: any) { setMessage({ type: 'error', text: err.message }); } finally { setLoading(false); }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Lỗi không xác định";
+      setMessage({ type: 'error', text: msg });
+    } finally { setLoading(false); }
   };
 
   return (
@@ -55,7 +72,7 @@ export function ExportReceipt() {
           <div>
             <label className="block text-sm font-medium text-gray-700">Đại lý</label>
             <select value={formData.maDL} onChange={(e) => setFormData({...formData, maDL: Number(e.target.value)})} className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 sm:text-sm">
-              {agencies.map((a: any) => <option key={a.MaDaiLy} value={a.MaDaiLy}>{a.TenDaiLy} ({a.TenLoaiDaily})</option>)}
+              {agencies.map((a) => <option key={a.MaDaiLy} value={a.MaDaiLy}>{a.TenDaiLy} ({a.TenLoaiDaily})</option>)}
             </select>
           </div>
           <div>
@@ -71,7 +88,7 @@ export function ExportReceipt() {
           <table className="w-full text-left text-sm whitespace-nowrap">
             <thead className="bg-gray-50 text-gray-700 border-b"><tr><th className="px-4 py-2 w-12 text-center">STT</th><th className="px-4 py-2">Mặt Hàng</th><th className="px-4 py-2 w-20">ĐVT</th><th className="px-4 py-2 w-24 text-right">SL Xuất</th><th className="px-4 py-2 w-32 text-right">Đơn Giá</th><th className="px-4 py-2 w-32 text-right">Thành Tiền</th><th className="px-4 py-2 w-12"></th></tr></thead>
             <tbody className="divide-y divide-gray-200">
-              {items.map((item: any, idx: number) => (
+              {items.map((item, idx) => (
                 <tr key={item.id} className="hover:bg-gray-50">
                   <td className="px-4 py-2 text-center text-gray-500">{idx + 1}</td>
                   <td className="px-4 py-2"><select className="w-full border-transparent bg-transparent p-1 text-sm" value={item.maMatHang} onChange={(e) => { const s = availableItems.find(i => i.MaMatHang === Number(e.target.value)); if (s) { const n = [...items]; n[idx] = { ...n[idx], maMatHang: s.MaMatHang, tenMatHang: s.TenMatHang, tenDVT: s.TenDVT, donGia: s.DonGiaXuat || 0, thanhTien: (Number(n[idx].soLuong) || 0) * (s.DonGiaXuat || 0) }; setItems(n); } }}>{availableItems.map(o => <option key={o.MaMatHang} value={o.MaMatHang}>{o.TenMatHang}</option>)}</select></td>

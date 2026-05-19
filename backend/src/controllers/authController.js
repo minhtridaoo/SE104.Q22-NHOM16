@@ -91,9 +91,8 @@ const authController = {
                 return res.status(400).json({ error: "Mật khẩu mới phải có ít nhất 4 ký tự!" });
             }
 
-            // Tìm tài khoản hiện tại
-            const [rows] = await require('../config/db').query('SELECT * FROM TAIKHOAN WHERE MaTaiKhoan = ?', [maTaiKhoan]);
-            const user = rows[0];
+            // Tìm tài khoản hiện tại (dùng authModel thay vì query trực tiếp)
+            const user = await authModel.timTaiKhoanTheoId(maTaiKhoan);
             if (!user) return res.status(404).json({ error: "Không tìm thấy tài khoản!" });
 
             // So sánh mật khẩu cũ
