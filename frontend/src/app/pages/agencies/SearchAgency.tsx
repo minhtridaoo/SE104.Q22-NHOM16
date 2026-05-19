@@ -1,19 +1,21 @@
 import { useState, useEffect } from "react";
-import { Search, Download } from "lucide-react";
+import { Search } from "lucide-react";
 import { apiFetch } from "../../../../utils/api";
+import type { DaiLy, ApiListResponse } from "../../../../types";
 
 export function SearchAgency() {
-  const [agencies, setAgencies] = useState<any[]>([]);
+  const [agencies, setAgencies] = useState<DaiLy[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await apiFetch<any>('/daily/danhsach');
+        const res = await apiFetch<ApiListResponse<DaiLy>>('/daily/danhsach');
         setAgencies(res.data || []);
-      } catch (err: any) {
-        console.error("Lỗi:", err.message);
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : "Lỗi không xác định";
+        console.error("Lỗi:", message);
       } finally {
         setLoading(false);
       }
@@ -23,13 +25,15 @@ export function SearchAgency() {
 
   const filtered = agencies.filter(a =>
     a.TenDaiLy?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    a.TenQuan?.toLowerCase().includes(searchTerm.toLowerCase())
+    a.TenQuan?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    a.Email?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Danh sách đại lý</h1>
+        <span className="text-sm text-gray-500">Tổng: {agencies.length} đại lý</span>
       </div>
 
       <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
@@ -40,7 +44,7 @@ export function SearchAgency() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
               <input 
                 type="text" 
-                placeholder="Nhập tên đại lý hoặc quận..." 
+                placeholder="Nhập tên đại lý, quận, hoặc email..." 
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
@@ -53,7 +57,13 @@ export function SearchAgency() {
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
           {loading ? (
-            <div className="p-8 text-center text-gray-500">Đang tải dữ liệu...</div>
+            <div className="p-8 text-center text-gray-500">
+              <div className="animate-pulse space-y-3">
+                {[1,2,3].map(i => (
+                  <div key={i} className="h-10 bg-gray-100 rounded"></div>
+                ))}
+              </div>
+            </div>
           ) : (
             <table className="w-full text-left text-sm whitespace-nowrap">
               <thead className="bg-gray-50 text-gray-700">
@@ -68,8 +78,8 @@ export function SearchAgency() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
-                {filtered.length > 0 ? filtered.map((agency: any, index: number) => (
-                  <tr key={agency.MaDaiLy} className="hover:bg-gray-50">
+                {filtered.length > 0 ? filtered.map((agency, index) => (
+                  <tr key={agency.MaDaiLy} className="hover:bg-gray-50 transition-colors">
                     <td className="px-6 py-4 text-gray-500">{index + 1}</td>
                     <td className="px-6 py-4 font-medium text-indigo-600">
                       {agency.TenDaiLy}

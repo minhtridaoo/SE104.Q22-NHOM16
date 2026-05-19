@@ -1,4 +1,5 @@
 const giaoDichModel = require('../models/giaoDichModel');
+const thamSoModel = require('../models/thamSoModel');
 
 const giaoDichController = {
     // 1. API: LẬP PHIẾU NHẬP
@@ -70,12 +71,14 @@ const giaoDichController = {
             }
 
             // Kiểm tra quy định 4: Số tiền thu <= Số tiền đang nợ
+            // Chỉ áp dụng nếu tham số ApDungQDKiemTraSoTienThu = 1
             const thongTinDL = await giaoDichModel.layThongTinDaiLy(maDL);
             if (!thongTinDL) return res.status(404).json({ error: "Không tìm thấy Đại lý này!" });
 
-            if (soTienThu > thongTinDL.TienNo) {
+            const apDungQD = await thamSoModel.getGiaTriThamSo('ApDungQDKiemTraSoTienThu');
+            if (apDungQD === 1 && soTienThu > thongTinDL.TienNo) {
                 return res.status(400).json({
-                    error: `Lỗi! Số tiền thu (${soTienThu}) không được vượt quá số tiền đại lý đang nợ (${thongTinDL.TienNo})!`
+                    error: `Lỗi QĐ4! Số tiền thu (${new Intl.NumberFormat('vi-VN').format(soTienThu)} ₫) không được vượt quá số tiền đại lý đang nợ (${new Intl.NumberFormat('vi-VN').format(thongTinDL.TienNo)} ₫)!`
                 });
             }
 
