@@ -13,6 +13,8 @@ import { PaymentReceipt } from "./pages/transactions/PaymentReceipt";
 import { PaymentReceiptsList } from "./pages/transactions/PaymentReceiptsList";
 import { SalesReport } from "./pages/reports/SalesReport";
 import { DebtReport } from "./pages/reports/DebtReport";
+import { InventoryReport } from "./pages/reports/InventoryReport";
+import { ActivityLogs } from "./pages/ActivityLogs";
 import { Settings } from "./pages/Settings";
 
 export const router = createBrowserRouter([
@@ -42,6 +44,9 @@ export const router = createBrowserRouter([
       // Reports
       { path: "reports/sales", Component: SalesReport },
       { path: "reports/debt", Component: DebtReport },
+      { path: "reports/inventory", Component: InventoryReport },
+      // Logs
+      { path: "logs", Component: ActivityLogs },
       // Settings
       { path: "settings", Component: Settings },
         ],

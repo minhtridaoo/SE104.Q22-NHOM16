@@ -5,6 +5,14 @@ require('dotenv').config();
 
 const app = express();
 
+// Security headers
+app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('X-XSS-Protection', '1; mode=block');
+    next();
+});
+
 // Middlewares
 app.use(cors({
     origin: [
@@ -14,7 +22,7 @@ app.use(cors({
     ],
     credentials: true
 }));
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
 
 // Request logging middleware — ghi log mỗi request đến
 app.use((req, res, next) => {
@@ -32,7 +40,7 @@ app.use((req, res, next) => {
 // Trang chủ
 app.get('/', (req, res) => res.json({
     message: '🎉 CHÀO MỪNG ĐẾN VỚI BACKEND SE104 CỦA TRÍ!',
-    version: '2.0.0',
+    version: '2.1.0',
     status: 'running'
 }));
 
@@ -40,19 +48,19 @@ app.get('/', (req, res) => res.json({
 const rootRoutes = require('./routes/index');
 app.use('/api', rootRoutes);
 
-// Global Error Handler — bắt mọi lỗi không xử lý được
+// 404 handler cho route không tồn tại (PHẢI đặt TRƯỚC global error handler)
+app.use((req, res) => {
+    res.status(404).json({
+        error: `Không tìm thấy API: ${req.method} ${req.originalUrl}`
+    });
+});
+
+// Global Error Handler — bắt mọi lỗi không xử lý được (PHẢI đặt CUỐI CÙNG, 4 params)
 app.use((err, req, res, next) => {
     console.error('❌ Unhandled Error:', err.stack || err.message);
     res.status(500).json({
         error: 'Lỗi hệ thống không xác định! Vui lòng thử lại.',
         ...(process.env.NODE_ENV === 'development' && { detail: err.message })
-    });
-});
-
-// 404 handler cho route không tồn tại
-app.use((req, res) => {
-    res.status(404).json({
-        error: `Không tìm thấy API: ${req.method} ${req.originalUrl}`
     });
 });
 

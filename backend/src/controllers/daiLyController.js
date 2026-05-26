@@ -1,6 +1,7 @@
 const daiLyModel = require('../models/daiLyModel');
 const thamSoModel = require('../models/thamSoModel');
 const { isValidEmail, isValidPhone, isNotEmpty } = require('../helpers/validator');
+const { ghiLog } = require('../helpers/logger');
 
 const daiLyController = {
     // 1. API: Tiếp nhận đại lý mới — POST /api/daily/them
@@ -41,6 +42,8 @@ const daiLyController = {
                 MaQuan: maQuan,
                 Email: email.trim().toLowerCase()
             });
+
+            await ghiLog(req.user?.username, 'Tiếp nhận đại lý', `Tiếp nhận đại lý mới: ${tenDaiLy.trim()} (Mã: ${result.insertId})`);
 
             return res.status(201).json({
                 message: "Tuyệt vời! Đã tiếp nhận đại lý thành công!",
@@ -130,6 +133,8 @@ const daiLyController = {
                 Email: email.trim().toLowerCase()
             });
 
+            await ghiLog(req.user?.username, 'Cập nhật đại lý', `Cập nhật thông tin đại lý: ${tenDaiLy.trim()} (Mã: ${id})`);
+
             return res.status(200).json({ message: "Cập nhật đại lý thành công!" });
         } catch (error) {
             console.error("Lỗi cập nhật Đại lý:", error);
@@ -150,6 +155,7 @@ const daiLyController = {
             }
 
             await daiLyModel.xoaDaiLy(id);
+            await ghiLog(req.user?.username, 'Xóa đại lý', `Xóa đại lý (Mã: ${id}, Tên: ${existing.TenDaiLy})`);
             return res.status(200).json({ message: "Xóa đại lý thành công!" });
         } catch (error) {
             console.error("Lỗi xóa Đại lý:", error);

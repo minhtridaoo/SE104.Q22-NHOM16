@@ -35,6 +35,9 @@ const thamSoController = {
             }
 
             await thamSoModel.updateThamSo(tenThamSo, Number(giaTri));
+            
+            const { ghiLog } = require('../helpers/logger');
+            await ghiLog(req.user?.username, 'Thay đổi quy định', `Cập nhật tham số '${tenThamSo}': ${currentValue} ➔ ${Number(giaTri)}`);
 
             return res.status(200).json({
                 message: `Cập nhật tham số '${tenThamSo}' thành công!`,

@@ -78,10 +78,64 @@ const daiLyModel = {
         return result;
     },
 
-    // 6. Xóa đại lý (chỉ cho xóa nếu không có giao dịch)
+    // 6. Xóa đại lý (Xóa dây chuyền liên quan)
     xoaDaiLy: async (maDaiLy) => {
-        const [result] = await db.query('DELETE FROM DAILY WHERE MaDaiLy = ?', [maDaiLy]);
-        return result;
+        const connection = await db.getConnection();
+        try {
+            await connection.beginTransaction();
+
+            // 1. Lấy danh sách phiếu xuất của đại lý
+            const [phieuXuats] = await connection.query(
+                'SELECT SoPhieuXuat FROM PHIEUXUATHANG WHERE MaDL = ?',
+                [maDaiLy]
+            );
+
+            // 2. Xóa chi tiết các phiếu xuất này
+            for (let px of phieuXuats) {
+                await connection.query(
+                    'DELETE FROM CT_PHIEUXUATHANG WHERE SoPhieuXuat = ?',
+                    [px.SoPhieuXuat]
+                );
+            }
+
+            // 3. Xóa các phiếu xuất
+            await connection.query(
+                'DELETE FROM PHIEUXUATHANG WHERE MaDL = ?',
+                [maDaiLy]
+            );
+
+            // 4. Xóa phiếu thu tiền
+            await connection.query(
+                'DELETE FROM PHIEUTHUTIEN WHERE MaDaiLy = ?',
+                [maDaiLy]
+            );
+
+            // 5. Xóa chi tiết báo cáo doanh thu
+            await connection.query(
+                'DELETE FROM CT_BCDT WHERE MaDaiLy = ?',
+                [maDaiLy]
+            );
+
+            // 6. Xóa báo cáo công nợ
+            await connection.query(
+                'DELETE FROM BCCN WHERE MaDaiLy = ?',
+                [maDaiLy]
+            );
+
+            // 7. Xóa đại lý
+            const [result] = await connection.query(
+                'DELETE FROM DAILY WHERE MaDaiLy = ?',
+                [maDaiLy]
+            );
+
+            await connection.commit();
+            return result;
+        } catch (error) {
+            await connection.rollback();
+            throw error;
+        } finally {
+            connection.release();
+        }
     }
 };
 

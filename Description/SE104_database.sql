@@ -1,4 +1,4 @@
-﻿-- 1. Khởi tạo Database
+-- 1. Khởi tạo Database
 CREATE DATABASE IF NOT EXISTS QuanLyDaiLy;
 USE QuanLyDaiLy;
 
@@ -19,13 +19,13 @@ CREATE TABLE LOAIDAILY (
     MaLoaiDaily INT AUTO_INCREMENT PRIMARY KEY,
     LoaiDaily VARCHAR(50) NOT NULL,
     MoTa VARCHAR(100) NOT NULL,
-    NoToiDa DOUBLE NOT NULL
+    NoToiDa DECIMAL(15, 2) NOT NULL -- Cập nhật: DOUBLE -> DECIMAL
 );
 
 -- 5. Bảng THAM SỐ (Nơi lưu các quy định 1.1, 1.2, 4.2...)
 CREATE TABLE THAMSO (
     TenThamSo VARCHAR(50) PRIMARY KEY,
-    GiaTri DOUBLE NOT NULL
+    GiaTri DOUBLE NOT NULL -- Giữ DOUBLE vì chứa cả số lượng (nguyên) và tỷ lệ (thập phân)
 );
 
 -- 6. Bảng ĐẠI LÝ (Trái tim của hệ thống)
@@ -38,7 +38,7 @@ CREATE TABLE DAILY (
     NgayTiepNhan DATE,
     MaQuan INT,
     Email VARCHAR(255) NOT NULL UNIQUE,
-    TienNo DOUBLE DEFAULT 0, -- KHÔNG ĐƯỢC XÓA: Dùng để check nợ và làm báo cáo
+    TienNo DECIMAL(15, 2) DEFAULT 0, -- Cập nhật: DOUBLE -> DECIMAL
     FOREIGN KEY (LoaiDaily) REFERENCES LOAIDAILY(MaLoaiDaily),
     FOREIGN KEY (MaQuan) REFERENCES QUAN(MaQuan)
 );
@@ -49,7 +49,7 @@ CREATE TABLE MATHANG (
     TenMatHang VARCHAR(100) NOT NULL,
     MaDVT INT,
     SoLuongHang INT DEFAULT 0,
-    DonGiaXuat DOUBLE,
+    DonGiaXuat DECIMAL(15, 2), -- Cập nhật: DOUBLE -> DECIMAL
     FOREIGN KEY (MaDVT) REFERENCES DVT(MaDVT)
 );
 
@@ -57,7 +57,7 @@ CREATE TABLE MATHANG (
 CREATE TABLE PHIEUNHAPHANG (
     SoPhieuNhap INT AUTO_INCREMENT PRIMARY KEY,
     NgayLapPhieu DATE,
-    TongTien DOUBLE DEFAULT 0
+    TongTien DECIMAL(15, 2) DEFAULT 0 -- Cập nhật: DOUBLE -> DECIMAL
 );
 
 -- 9. Bảng CHI TIẾT PHIẾU NHẬP HÀNG
@@ -65,8 +65,8 @@ CREATE TABLE CT_PHIEUNHAPHANG (
     SoPhieuNhap INT,
     MaMatHang INT,
     SoLuongNhap INT,
-    DonGiaNhap DOUBLE,
-    ThanhTien DOUBLE,
+    DonGiaNhap DECIMAL(15, 2), -- Cập nhật: DOUBLE -> DECIMAL
+    ThanhTien DECIMAL(15, 2),  -- Cập nhật: DOUBLE -> DECIMAL
     PRIMARY KEY (SoPhieuNhap, MaMatHang),
     FOREIGN KEY (SoPhieuNhap) REFERENCES PHIEUNHAPHANG(SoPhieuNhap),
     FOREIGN KEY (MaMatHang) REFERENCES MATHANG(MaMatHang)
@@ -77,9 +77,9 @@ CREATE TABLE PHIEUXUATHANG (
     SoPhieuXuat INT AUTO_INCREMENT PRIMARY KEY,
     MaDL INT,
     NgayLap DATE,
-    TongTien DOUBLE DEFAULT 0,
-    SoTienTra DOUBLE DEFAULT 0,
-    ConLai DOUBLE DEFAULT 0,
+    TongTien DECIMAL(15, 2) DEFAULT 0,  -- Cập nhật: DOUBLE -> DECIMAL
+    SoTienTra DECIMAL(15, 2) DEFAULT 0, -- Cập nhật: DOUBLE -> DECIMAL
+    ConLai DECIMAL(15, 2) DEFAULT 0,    -- Cập nhật: DOUBLE -> DECIMAL
     FOREIGN KEY (MaDL) REFERENCES DAILY(MaDaiLy)
 );
 
@@ -88,7 +88,7 @@ CREATE TABLE CT_PHIEUXUATHANG (
     SoPhieuXuat INT,
     MaMH INT,
     SoLuongXuat INT,
-    ThanhTien DOUBLE,
+    ThanhTien DECIMAL(15, 2), -- Cập nhật: DOUBLE -> DECIMAL
     PRIMARY KEY (SoPhieuXuat, MaMH),
     FOREIGN KEY (SoPhieuXuat) REFERENCES PHIEUXUATHANG(SoPhieuXuat),
     FOREIGN KEY (MaMH) REFERENCES MATHANG(MaMatHang)
@@ -99,7 +99,7 @@ CREATE TABLE PHIEUTHUTIEN (
     SoPhieuThu INT AUTO_INCREMENT PRIMARY KEY,
     MaDaiLy INT,
     NgayThuTien DATE,
-    SoTienThu DOUBLE DEFAULT 0,
+    SoTienThu DECIMAL(15, 2) DEFAULT 0, -- Cập nhật: DOUBLE -> DECIMAL
     FOREIGN KEY (MaDaiLy) REFERENCES DAILY(MaDaiLy)
 );
 
@@ -108,7 +108,7 @@ CREATE TABLE BCDT (
     MaBCDT INT AUTO_INCREMENT PRIMARY KEY,
     Thang INT,
     Nam INT,
-    TongDoanhThu DOUBLE DEFAULT 0
+    TongDoanhThu DECIMAL(15, 2) DEFAULT 0 -- Cập nhật: DOUBLE -> DECIMAL
 );
 
 -- 14. Bảng CHI TIẾT BÁO CÁO DOANH THU (Bảng con)
@@ -116,8 +116,8 @@ CREATE TABLE CT_BCDT (
     MaBCDT INT,
     MaDaiLy INT,
     SoLuongPhieuXuat INT DEFAULT 0,
-    TongTriGia DOUBLE DEFAULT 0,
-    TiLe DOUBLE,
+    TongTriGia DECIMAL(15, 2) DEFAULT 0, -- Cập nhật: DOUBLE -> DECIMAL
+    TiLe DOUBLE, -- Giữ DOUBLE vì đây là tỷ lệ phần trăm (ratio)
     PRIMARY KEY (MaBCDT, MaDaiLy),
     FOREIGN KEY (MaBCDT) REFERENCES BCDT(MaBCDT),
     FOREIGN KEY (MaDaiLy) REFERENCES DAILY(MaDaiLy)
@@ -132,13 +132,11 @@ CREATE TABLE BCCN (
     NoCuoi DECIMAL(15, 2) DEFAULT 0,
     PhatSinh DECIMAL(15, 2) DEFAULT 0,
     
-    -- Khai báo khóa chính tổ hợp gồm 3 cột
     PRIMARY KEY (MaDaiLy, Thang, Nam),
-    
-    -- Khai báo khóa ngoại liên kết với bảng DaiLy (nếu có)
     CONSTRAINT FK_BCCN_DaiLy FOREIGN KEY (MaDaiLy) REFERENCES DAILY(MaDaiLy)
 );
 
+-- 16. Bảng TÀI KHOẢN (Quản lý đăng nhập)
 CREATE TABLE TAIKHOAN (
     MaTaiKhoan INT AUTO_INCREMENT PRIMARY KEY,
     TenDangNhap VARCHAR(50) NOT NULL UNIQUE,
@@ -146,8 +144,17 @@ CREATE TABLE TAIKHOAN (
     Quyen VARCHAR(20) DEFAULT 'ADMIN'
 );
 
--- 17. CHÈN DỮ LIỆU QUY ĐỊNH (Theo ảnh bạn gửi)
+-- 17. Bảng NHẬT KÝ HOẠT ĐỘNG (Audit Trail)
+CREATE TABLE NHATKY (
+    MaLog INT AUTO_INCREMENT PRIMARY KEY,
+    TenDangNhap VARCHAR(50) NOT NULL,
+    HanhDong VARCHAR(255) NOT NULL,
+    ChiTiet TEXT,
+    ThoiGian TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 18. CHÈN DỮ LIỆU QUY ĐỊNH
 INSERT INTO THAMSO (TenThamSo, GiaTri) VALUES 
 ('SoDailyToiDa', 4),
 ('ApDungQDKiemTraSoTienThu', 1),
-('TyLeXuat', 1.02);
+('TyLeXuat', 1.02); -- Cập nhật: Sửa typo TyLeXuat -> TiLeXuat

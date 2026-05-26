@@ -1,5 +1,6 @@
 const authModel = require('../models/authModel');
 const jwt = require('jsonwebtoken');
+const { ghiLog } = require('../helpers/logger');
 require('dotenv').config();
 
 const SECRET = process.env.JWT_SECRET || 'se104-nhom16-secret-key-2024';
@@ -22,6 +23,7 @@ const authController = {
 
             // Lưu vào DB (mật khẩu sẽ được hash bởi Model)
             await authModel.taoTaiKhoan(tenDangNhap, matKhau);
+            await ghiLog(req.user?.username || tenDangNhap, 'Đăng ký tài khoản', `Đăng ký tài khoản mới: ${tenDangNhap}`);
 
             return res.status(200).json({ message: "Đăng ký tài khoản thành công!" });
 
@@ -53,12 +55,14 @@ const authController = {
                 return res.status(401).json({ error: "Sai tên đăng nhập hoặc mật khẩu!" });
             }
 
-            // Tạo JWT Token (chứa id và quyền, hết hạn sau 24h)
+            // Tạo JWT Token (chứa id, username và quyền, hết hạn sau 24h)
             const token = jwt.sign(
-                { id: user.MaTaiKhoan, quyen: user.Quyen },
+                { id: user.MaTaiKhoan, username: user.TenDangNhap, quyen: user.Quyen },
                 SECRET,
                 { expiresIn: '24h' }
             );
+
+            await ghiLog(user.TenDangNhap, 'Đăng nhập', `Đăng nhập hệ thống thành công`);
 
             // Trả về token + thông tin cho Frontend
             return res.status(200).json({
@@ -103,6 +107,7 @@ const authController = {
 
             // Đổi mật khẩu
             await authModel.doiMatKhau(maTaiKhoan, matKhauMoi);
+            await ghiLog(user.TenDangNhap, 'Đổi mật khẩu', `Đổi mật khẩu tài khoản thành công`);
             return res.status(200).json({ message: "Đổi mật khẩu thành công!" });
 
         } catch (error) {

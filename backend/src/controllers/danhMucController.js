@@ -1,5 +1,6 @@
 // File: src/controllers/danhMucController.js — Controller xử lý API Danh Mục
 const danhMucModel = require('../models/danhMucModel');
+const { ghiLog } = require('../helpers/logger');
 
 const danhMucController = {
     // ==================== QUẬN ====================
@@ -24,6 +25,7 @@ const danhMucController = {
             }
 
             const result = await danhMucModel.themQuan(tenQuan.trim());
+            await ghiLog(req.user?.username, 'Thêm quận', `Thêm quận mới: ${tenQuan.trim()} (Mã: ${result.insertId})`);
             return res.status(200).json({
                 message: "Thêm quận thành công!",
                 id: result.insertId
@@ -46,6 +48,7 @@ const danhMucController = {
                 return res.status(400).json({ error: "Tên quận không được để trống!" });
             }
             await danhMucModel.capNhatQuan(id, tenQuan.trim());
+            await ghiLog(req.user?.username, 'Cập nhật quận', `Cập nhật tên quận: ${tenQuan.trim()} (Mã: ${id})`);
             return res.status(200).json({ message: "Cập nhật quận thành công!" });
         } catch (error) {
             console.error("Lỗi cập nhật Quận:", error);
@@ -58,6 +61,7 @@ const danhMucController = {
         try {
             const { id } = req.params;
             await danhMucModel.xoaQuan(id);
+            await ghiLog(req.user?.username, 'Xóa quận', `Xóa quận (Mã: ${id})`);
             return res.status(200).json({ message: "Xóa quận thành công!" });
         } catch (error) {
             console.error("Lỗi xóa Quận:", error);
@@ -98,6 +102,7 @@ const danhMucController = {
                 moTa || '',
                 Number(noToiDa)
             );
+            await ghiLog(req.user?.username, 'Thêm loại đại lý', `Thêm loại đại lý mới: ${loaiDaily.trim()} (Nợ tối đa: ${noToiDa} ₫)`);
             return res.status(200).json({
                 message: "Thêm loại đại lý thành công!",
                 id: result.insertId
@@ -119,6 +124,7 @@ const danhMucController = {
             }
 
             await danhMucModel.capNhatLoaiDaiLy(id, loaiDaily.trim(), moTa || '', Number(noToiDa));
+            await ghiLog(req.user?.username, 'Cập nhật loại đại lý', `Cập nhật loại đại lý: ${loaiDaily.trim()} (Mã: ${id}, Nợ tối đa: ${noToiDa} ₫)`);
             return res.status(200).json({ message: "Cập nhật loại đại lý thành công!" });
         } catch (error) {
             console.error("Lỗi cập nhật Loại Đại Lý:", error);
@@ -131,6 +137,7 @@ const danhMucController = {
         try {
             const { id } = req.params;
             await danhMucModel.xoaLoaiDaiLy(id);
+            await ghiLog(req.user?.username, 'Xóa loại đại lý', `Xóa loại đại lý (Mã: ${id})`);
             return res.status(200).json({ message: "Xóa loại đại lý thành công!" });
         } catch (error) {
             console.error("Lỗi xóa Loại Đại Lý:", error);
@@ -163,6 +170,7 @@ const danhMucController = {
             }
 
             const result = await danhMucModel.themDVT(tenDVT.trim());
+            await ghiLog(req.user?.username, 'Thêm ĐVT', `Thêm đơn vị tính mới: ${tenDVT.trim()} (Mã: ${result.insertId})`);
             return res.status(200).json({
                 message: "Thêm đơn vị tính thành công!",
                 id: result.insertId
@@ -182,6 +190,7 @@ const danhMucController = {
                 return res.status(400).json({ error: "Tên đơn vị tính không được để trống!" });
             }
             await danhMucModel.capNhatDVT(id, tenDVT.trim());
+            await ghiLog(req.user?.username, 'Cập nhật ĐVT', `Cập nhật đơn vị tính: ${tenDVT.trim()} (Mã: ${id})`);
             return res.status(200).json({ message: "Cập nhật đơn vị tính thành công!" });
         } catch (error) {
             console.error("Lỗi cập nhật ĐVT:", error);
@@ -194,6 +203,7 @@ const danhMucController = {
         try {
             const { id } = req.params;
             await danhMucModel.xoaDVT(id);
+            await ghiLog(req.user?.username, 'Xóa ĐVT', `Xóa đơn vị tính (Mã: ${id})`);
             return res.status(200).json({ message: "Xóa đơn vị tính thành công!" });
         } catch (error) {
             console.error("Lỗi xóa ĐVT:", error);
@@ -230,6 +240,7 @@ const danhMucController = {
             }
 
             const result = await danhMucModel.themMatHang(tenMatHang.trim(), maDVT);
+            await ghiLog(req.user?.username, 'Thêm mặt hàng', `Thêm mặt hàng mới: ${tenMatHang.trim()} (Mã: ${result.insertId})`);
             return res.status(200).json({
                 message: "Thêm mặt hàng thành công!",
                 id: result.insertId
@@ -251,6 +262,7 @@ const danhMucController = {
             }
 
             await danhMucModel.capNhatMatHang(id, tenMatHang.trim(), maDVT, donGiaXuat || 0);
+            await ghiLog(req.user?.username, 'Cập nhật mặt hàng', `Cập nhật mặt hàng: ${tenMatHang.trim()} (Mã: ${id})`);
             return res.status(200).json({ message: "Cập nhật mặt hàng thành công!" });
         } catch (error) {
             console.error("Lỗi cập nhật Mặt Hàng:", error);
@@ -263,6 +275,7 @@ const danhMucController = {
         try {
             const { id } = req.params;
             await danhMucModel.xoaMatHang(id);
+            await ghiLog(req.user?.username, 'Xóa mặt hàng', `Xóa mặt hàng (Mã: ${id})`);
             return res.status(200).json({ message: "Xóa mặt hàng thành công!" });
         } catch (error) {
             console.error("Lỗi xóa Mặt Hàng:", error);

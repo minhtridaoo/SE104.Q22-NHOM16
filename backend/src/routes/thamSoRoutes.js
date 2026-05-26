@@ -1,16 +1,12 @@
 const express = require('express');
 const router = express.Router();
 const thamSoController = require('../controllers/thamSoController');
+const { kiemTraAdmin } = require('../middlewares/authMiddleware');
 
-// ĐÃ THÊM: Gọi anh bảo vệ ra
-const authMiddleware = require('../middlewares/authMiddleware');
-
-// Khúc 3: Lấy danh sách (GET) và Cập nhật (PUT)
+// GET: Lấy danh sách tham số (đã kiểm tra đăng nhập ở index.js)
 router.get('/', thamSoController.getThamSo);
-// NHƯNG! Cập nhật quy định thì phải qua 2 lớp bảo vệ: Đăng nhập chưa? + Có phải ADMIN không?
-router.put('/capnhat', 
-    authMiddleware.kiemTraDangNhap, // Bảo vệ 1 canh cửa
-    authMiddleware.kiemTraAdmin,    // Bảo vệ 2 canh cửa
-    thamSoController.updateThamSo   // Lọt qua 2 ông trên mới được vào đây!
-);
+
+// PUT: Cập nhật quy định — chỉ ADMIN (đã kiểm tra đăng nhập ở index.js)
+router.put('/capnhat', kiemTraAdmin, thamSoController.updateThamSo);
+
 module.exports = router;

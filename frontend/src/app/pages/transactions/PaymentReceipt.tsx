@@ -8,15 +8,23 @@ export function PaymentReceipt() {
   const [message, setMessage] = useState({ type: '', text: '' });
   const [formData, setFormData] = useState({ maDL: 0, date: new Date().toISOString().split("T")[0], amount: "" as number | string });
 
+  const fetchAgencies = async () => {
+    try {
+      const res = await apiFetch<any>('/daily/danhsach');
+      const ag = res.data || [];
+      setAgencies(ag);
+      setFormData(p => {
+        // Keep selected agency if still valid, otherwise default to first
+        if (p.maDL && ag.some((a: any) => a.MaDaiLy === p.maDL)) {
+          return p;
+        }
+        return { ...p, maDL: ag.length > 0 ? ag[0].MaDaiLy : 0 };
+      });
+    } catch (err: any) { console.error(err); }
+  };
+
   useEffect(() => {
-    (async () => {
-      try {
-        const res = await apiFetch<any>('/daily/danhsach');
-        const ag = res.data || [];
-        setAgencies(ag);
-        if (ag.length > 0) setFormData(p => ({ ...p, maDL: ag[0].MaDaiLy }));
-      } catch (err: any) { console.error(err); }
-    })();
+    fetchAgencies();
   }, []);
 
   const selectedAgency = agencies.find((a: any) => a.MaDaiLy === formData.maDL) || {};
@@ -25,11 +33,30 @@ export function PaymentReceipt() {
     setMessage({ type: '', text: '' });
     if (!formData.maDL) { setMessage({ type: 'error', text: 'Chọn đại lý!' }); return; }
     if (!formData.amount || Number(formData.amount) <= 0) { setMessage({ type: 'error', text: 'Số tiền thu phải lớn hơn 0!' }); return; }
+    
+    const maxAllowed = selectedAgency.TienNo || 0;
+    if (Number(formData.amount) > maxAllowed) {
+      setMessage({
+        type: 'error',
+        text: `Số tiền thu không được vượt quá số tiền đại lý đang nợ (${new Intl.NumberFormat('vi-VN').format(maxAllowed)} VNĐ)!`
+      });
+      return;
+    }
+
     setLoading(true);
     try {
-      await apiFetch('/giaodich/phieuthu', { method: 'POST', body: JSON.stringify({ maDL: Number(formData.maDL), ngayThu: formData.date, soTienThu: Number(formData.amount) }) });
+      await apiFetch('/giaodich/phieuthu', {
+        method: 'POST',
+        body: JSON.stringify({ maDL: Number(formData.maDL), ngayThu: formData.date, soTienThu: Number(formData.amount) })
+      });
       setMessage({ type: 'success', text: 'Lập phiếu thu tiền thành công!' });
-    } catch (err: any) { setMessage({ type: 'error', text: err.message }); } finally { setLoading(false); }
+      setFormData(p => ({ ...p, amount: "" }));
+      await fetchAgencies();
+    } catch (err: any) {
+      setMessage({ type: 'error', text: err.message });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

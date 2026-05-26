@@ -23,7 +23,9 @@ import {
   EyeOff,
   CheckCircle2,
   AlertCircle,
-  Info
+  Info,
+  Package,
+  FileText
 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import clsx from "clsx";
@@ -162,6 +164,7 @@ function ProfileModal({ open, onClose, user }: { open: boolean; onClose: () => v
 // ============ POPUP THÔNG BÁO ============
 function NotificationPopup({ open, onClose, anchorRef }: { open: boolean; onClose: () => void; anchorRef: React.RefObject<HTMLElement | null> }) {
   const popupRef = useRef<HTMLDivElement>(null);
+  const [notifications, setNotifications] = useState<{ id: number; text: string; time: string; type: string }[]>([]);
 
   useEffect(() => {
     if (!open) return;
@@ -174,12 +177,42 @@ function NotificationPopup({ open, onClose, anchorRef }: { open: boolean; onClos
     return () => document.removeEventListener("mousedown", handleClick);
   }, [open, onClose, anchorRef]);
 
-  if (!open) return null;
+  // Tải thông báo động khi popup mở
+  useEffect(() => {
+    if (!open) return;
+    const loadNotifs = async () => {
+      const items: typeof notifications = [];
+      try {
+        const stats = await apiFetch<any>('/giaodich/thongke');
+        items.push({
+          id: 1,
+          text: `Hệ thống hiện có ${stats.tongDaiLy} đại lý và ${stats.tongMatHang} mặt hàng.`,
+          time: "Vừa cập nhật",
+          type: "info"
+        });
+        if (stats.phieuXuatThang > 0) {
+          items.push({
+            id: 2,
+            text: `Tháng này có ${stats.phieuXuatThang} phiếu xuất, doanh thu ${new Intl.NumberFormat('vi-VN', { notation: 'compact' }).format(stats.doanhThuThang)} ₫.`,
+            time: "Tháng này",
+            type: "success"
+          });
+        }
+      } catch {
+        items.push({ id: 1, text: "Không thể tải dữ liệu hệ thống.", time: "Vừa xong", type: "error" });
+      }
+      items.push({
+        id: items.length + 1,
+        text: "Chào mừng bạn đến với Agency Pro Max 16!",
+        time: new Date().toLocaleDateString('vi-VN'),
+        type: "info"
+      });
+      setNotifications(items);
+    };
+    loadNotifs();
+  }, [open]);
 
-  const notifications = [
-    { id: 1, text: "Hệ thống đã kết nối thành công với Backend.", time: "Vừa xong", type: "success" },
-    { id: 2, text: "Chào mừng bạn đến với Agency Pro Max 16!", time: "Hôm nay", type: "info" },
-  ];
+  if (!open) return null;
 
   return (
     <div ref={popupRef} className="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-gray-200 z-50 overflow-hidden">
@@ -191,8 +224,8 @@ function NotificationPopup({ open, onClose, anchorRef }: { open: boolean; onClos
         {notifications.map((n) => (
           <div key={n.id} className="px-4 py-3 hover:bg-gray-50 transition-colors cursor-pointer">
             <div className="flex items-start gap-3">
-              <div className={clsx("mt-0.5 shrink-0 rounded-full p-1", n.type === "success" ? "bg-green-100 text-green-600" : "bg-blue-100 text-blue-600")}>
-                {n.type === "success" ? <CheckCircle2 size={14} /> : <Info size={14} />}
+              <div className={clsx("mt-0.5 shrink-0 rounded-full p-1", n.type === "success" ? "bg-green-100 text-green-600" : n.type === "error" ? "bg-red-100 text-red-600" : "bg-blue-100 text-blue-600")}>
+                {n.type === "success" ? <CheckCircle2 size={14} /> : n.type === "error" ? <AlertCircle size={14} /> : <Info size={14} />}
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm text-gray-700">{n.text}</p>
@@ -248,6 +281,8 @@ export function Layout() {
     { to: "/transactions/receipts", icon: <Receipt size={18} />, label: "Danh sách phiếu thu" },
     { to: "/reports/sales", icon: <TrendingUp size={18} />, label: "Báo cáo doanh số" },
     { to: "/reports/debt", icon: <TrendingDown size={18} />, label: "Báo cáo công nợ" },
+    { to: "/reports/inventory", icon: <Package size={18} />, label: "Báo cáo tồn kho" },
+    { to: "/logs", icon: <FileText size={18} />, label: "Nhật ký hoạt động" },
     { to: "/settings", icon: <SettingsIcon size={18} />, label: "Quy định" },
   ];
 
@@ -256,7 +291,7 @@ export function Layout() {
       {/* Sidebar */}
       <div 
         className={clsx(
-          "bg-white border-r border-gray-200 flex-shrink-0 transition-all duration-300 overflow-y-auto flex flex-col",
+          "bg-white border-r border-gray-200 flex-shrink-0 transition-all duration-300 overflow-y-auto flex flex-col print:hidden",
           sidebarOpen ? "w-64" : "w-16"
         )}
       >
@@ -300,7 +335,7 @@ export function Layout() {
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Header */}
-        <header className="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-6 flex-shrink-0">
+        <header className="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-6 flex-shrink-0 print:hidden">
           <div className="flex-1"></div>
           <div className="flex items-center gap-5">
             {/* Nút Thông Báo */}
@@ -380,7 +415,7 @@ export function Layout() {
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 overflow-auto p-6 bg-gray-50">
+        <main className="flex-1 overflow-auto p-6 bg-gray-50 print:bg-white print:p-0">
           <Outlet />
         </main>
       </div>

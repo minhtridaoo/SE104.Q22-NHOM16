@@ -21,7 +21,7 @@ router.use('/daily', kiemTraDangNhap, daiLyRoutes);
 router.use('/giaodich', kiemTraDangNhap, giaoDichRoutes);
 router.use('/baocao', kiemTraDangNhap, baoCaoRoutes);
 
-// Tham số: tự quản lý middleware riêng (GET public, PUT cần ADMIN)
-router.use('/thamso', thamSoRoutes);
+// Tham số: GET + PUT đều cần đăng nhập, PUT cần thêm ADMIN (kiểm tra trong thamSoRoutes)
+router.use('/thamso', kiemTraDangNhap, thamSoRoutes);
 
 module.exports = router;

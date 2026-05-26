@@ -34,7 +34,7 @@ const baoCaoModel = {
             `, [thang, nam]);
 
             // Tính tổng doanh thu toàn bộ
-            const tongDoanhThu = doanhThuDaiLy.reduce((sum, dl) => sum + dl.TongTriGia, 0);
+            const tongDoanhThu = doanhThuDaiLy.reduce((sum, dl) => sum + Number(dl.TongTriGia), 0);
 
             // Tạo báo cáo cha
             const [bcdt] = await connection.query(
@@ -45,10 +45,10 @@ const baoCaoModel = {
 
             // Tạo chi tiết báo cáo cho mỗi đại lý
             for (const dl of doanhThuDaiLy) {
-                const tiLe = tongDoanhThu > 0 ? (dl.TongTriGia / tongDoanhThu * 100) : 0;
+                const tiLe = tongDoanhThu > 0 ? (Number(dl.TongTriGia) / tongDoanhThu * 100) : 0;
                 await connection.query(
                     'INSERT INTO CT_BCDT (MaBCDT, MaDaiLy, SoLuongPhieuXuat, TongTriGia, TiLe) VALUES (?, ?, ?, ?, ?)',
-                    [maBCDT, dl.MaDaiLy, dl.SoLuongPhieuXuat, dl.TongTriGia, tiLe]
+                    [maBCDT, dl.MaDaiLy, dl.SoLuongPhieuXuat, Number(dl.TongTriGia), tiLe]
                 );
             }
 
@@ -188,6 +188,77 @@ const baoCaoModel = {
             ORDER BY bc.NoCuoi DESC
         `;
         const [rows] = await db.query(sql, [thang, nam]);
+        return rows;
+    },
+
+    // 5. Báo cáo tồn kho
+    xemBaoCaoTonKho: async (thang, nam) => {
+        const sql = `
+            SELECT 
+                m.MaMatHang,
+                m.TenMatHang,
+                d.TenDVT,
+                -- Tổng nhập trước tháng này
+                (SELECT COALESCE(SUM(ct.SoLuongNhap), 0) 
+                 FROM CT_PHIEUNHAPHANG ct
+                 JOIN PHIEUNHAPHANG p ON ct.SoPhieuNhap = p.SoPhieuNhap
+                 WHERE ct.MaMatHang = m.MaMatHang 
+                   AND (YEAR(p.NgayLapPhieu) < ? OR (YEAR(p.NgayLapPhieu) = ? AND MONTH(p.NgayLapPhieu) < ?))
+                ) - 
+                -- Tổng xuất trước tháng này
+                (SELECT COALESCE(SUM(ctx.SoLuongXuat), 0) 
+                 FROM CT_PHIEUXUATHANG ctx
+                 JOIN PHIEUXUATHANG px ON ctx.SoPhieuXuat = px.SoPhieuXuat
+                 WHERE ctx.MaMH = m.MaMatHang 
+                   AND (YEAR(px.NgayLap) < ? OR (YEAR(px.NgayLap) = ? AND MONTH(px.NgayLap) < ?))
+                ) AS TonDau,
+                
+                -- Tổng nhập trong tháng này
+                (SELECT COALESCE(SUM(ct.SoLuongNhap), 0) 
+                 FROM CT_PHIEUNHAPHANG ct
+                 JOIN PHIEUNHAPHANG p ON ct.SoPhieuNhap = p.SoPhieuNhap
+                 WHERE ct.MaMatHang = m.MaMatHang 
+                   AND MONTH(p.NgayLapPhieu) = ? AND YEAR(p.NgayLapPhieu) = ?
+                ) AS NhapTrongThang,
+
+                -- Tổng xuất trong tháng này
+                (SELECT COALESCE(SUM(ctx.SoLuongXuat), 0) 
+                 FROM CT_PHIEUXUATHANG ctx
+                 JOIN PHIEUXUATHANG px ON ctx.SoPhieuXuat = px.SoPhieuXuat
+                 WHERE ctx.MaMH = m.MaMatHang 
+                   AND MONTH(px.NgayLap) = ? AND YEAR(px.NgayLap) = ?
+                ) AS XuatTrongThang
+            FROM MATHANG m
+            LEFT JOIN DVT d ON m.MaDVT = d.MaDVT
+            ORDER BY m.MaMatHang
+        `;
+        const [rows] = await db.query(sql, [
+            nam, nam, thang, // For TonDau imports
+            nam, nam, thang, // For TonDau exports
+            thang, nam,      // For NhapTrongThang
+            thang, nam       // For XuatTrongThang
+        ]);
+        
+        return rows.map(r => {
+            const tonDau = Number(r.TonDau) < 0 ? 0 : Number(r.TonDau);
+            const nhap = Number(r.NhapTrongThang);
+            const xuat = Number(r.XuatTrongThang);
+            return {
+                MaMatHang: r.MaMatHang,
+                TenMatHang: r.TenMatHang,
+                TenDVT: r.TenDVT,
+                TonDau: tonDau,
+                NhapTrongThang: nhap,
+                XuatTrongThang: xuat,
+                TonCuoi: tonDau + nhap - xuat
+            };
+        });
+    },
+
+    // 6. Lấy nhật ký hoạt động
+    getNhatKy: async () => {
+        const sql = 'SELECT MaLog, TenDangNhap, HanhDong, ChiTiet, ThoiGian FROM NHATKY ORDER BY ThoiGian DESC LIMIT 200';
+        const [rows] = await db.query(sql);
         return rows;
     }
 };

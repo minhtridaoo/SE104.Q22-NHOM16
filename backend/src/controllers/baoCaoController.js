@@ -88,6 +88,32 @@ const baoCaoController = {
             console.error("Lỗi xem BC Công Nợ:", error);
             return res.status(500).json({ error: "Lỗi Server khi xem báo cáo công nợ!" });
         }
+    },
+
+    // GET /api/baocao/xem-tonkho?thang=X&nam=Y
+    xemBaoCaoTonKho: async (req, res) => {
+        try {
+            const { thang, nam } = req.query;
+            if (!thang || !nam) {
+                return res.status(400).json({ error: "Vui lòng chọn tháng và năm!" });
+            }
+            const data = await baoCaoModel.xemBaoCaoTonKho(Number(thang), Number(nam));
+            return res.status(200).json(data);
+        } catch (error) {
+            console.error("Lỗi xem BC Tồn Kho:", error);
+            return res.status(500).json({ error: "Lỗi Server khi xem báo cáo tồn kho!" });
+        }
+    },
+
+    // GET /api/baocao/nhatky
+    getNhatKy: async (req, res) => {
+        try {
+            const data = await baoCaoModel.getNhatKy();
+            return res.status(200).json(data);
+        } catch (error) {
+            console.error("Lỗi lấy Nhật ký:", error);
+            return res.status(500).json({ error: "Lỗi Server khi lấy nhật ký hoạt động!" });
+        }
     }
 };
 

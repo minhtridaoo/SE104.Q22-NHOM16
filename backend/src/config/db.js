@@ -12,11 +12,28 @@ const pool = mysql.createPool({
     queueLimit: 0
 });
 
-// Test kết nối khi khởi động
+// Test kết nối & Chạy migrations tự động khi khởi động
 pool.getConnection()
-    .then(conn => {
+    .then(async (conn) => {
         console.log('✅ Kết nối MySQL thành công! Database:', process.env.DB_NAME || 'QuanLyDaiLy');
-        conn.release();
+        
+        // Chạy migrations tạo bảng NHATKY
+        try {
+            await conn.query(`
+                CREATE TABLE IF NOT EXISTS NHATKY (
+                    MaLog INT AUTO_INCREMENT PRIMARY KEY,
+                    TenDangNhap VARCHAR(50) NOT NULL,
+                    HanhDong VARCHAR(255) NOT NULL,
+                    ChiTiet TEXT,
+                    ThoiGian TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                )
+            `);
+            console.log('✅ Auto-migrations hoàn tất (Bảng NHATKY đã sẵn sàng).');
+        } catch (err) {
+            console.error('❌ Lỗi chạy migrations:', err.message);
+        } finally {
+            conn.release();
+        }
     })
     .catch(err => {
         console.error('❌ Lỗi kết nối MySQL:', err.message);

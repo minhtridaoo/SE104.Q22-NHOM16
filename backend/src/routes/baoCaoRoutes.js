@@ -17,4 +17,11 @@ router.post('/congno', baoCaoController.lapBaoCaoCongNo);
 // GET /api/baocao/xem-congno?thang=X&nam=Y → Xem báo cáo công nợ
 router.get('/xem-congno', baoCaoController.xemBaoCaoCongNo);
 
+// ==================== BÁO CÁO TỒN KHO & NHẬT KÝ ====================
+// GET /api/baocao/xem-tonkho?thang=X&nam=Y → Xem báo cáo tồn kho
+router.get('/xem-tonkho', baoCaoController.xemBaoCaoTonKho);
+
+// GET /api/baocao/nhatky → Lấy nhật ký hoạt động
+router.get('/nhatky', baoCaoController.getNhatKy);
+
 module.exports = router;
