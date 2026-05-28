@@ -322,7 +322,9 @@ export function SearchAgency() {
                         <td className="px-4 py-4 text-center">
                           <div className="flex items-center justify-center gap-1">
                             <button onClick={() => handleEdit(agency)} className="p-1.5 rounded hover:bg-blue-100 text-blue-600 cursor-pointer" title="Sửa"><Edit2 size={16} /></button>
-                            <button onClick={() => { setDeleteId(agency.MaDaiLy); setDeleteName(agency.TenDaiLy); }} className="p-1.5 rounded hover:bg-red-100 text-red-600 cursor-pointer" title="Xóa"><Trash2 size={16} /></button>
+                            {(agency.TienNo === 0 || !agency.TienNo) && (
+                              <button onClick={() => { setDeleteId(agency.MaDaiLy); setDeleteName(agency.TenDaiLy); }} className="p-1.5 rounded hover:bg-red-100 text-red-600 cursor-pointer" title="Xóa"><Trash2 size={16} /></button>
+                            )}
                           </div>
                         </td>
                       </>

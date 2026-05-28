@@ -83,7 +83,7 @@ export function ImportReceipt() {
           }))
         })
       });
-      setMessage({ type: 'success', text: 'Lập phiếu nhập thành công!' });
+      setMessage({ type: 'success', text: 'Tuyệt vời! Phiếu nhập hàng đã được lưu và kho hàng đã được cập nhật thành công.' });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Lỗi không xác định";
       setMessage({ type: 'error', text: msg });

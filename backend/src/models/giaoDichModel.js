@@ -61,7 +61,9 @@ const giaoDichModel = {
             for (let item of chiTietXuat) {
                 // Kiểm tra kho trước
                 const [hang] = await connection.query('SELECT SoLuongHang FROM MATHANG WHERE MaMatHang = ? FOR UPDATE', [item.MaMatHang]);
-                if (hang[0].SoLuongHang < item.SoLuongXuat) throw new Error(`Mặt hàng ${item.MaMatHang} không đủ tồn kho!`);
+                if (Number(hang[0].SoLuongHang) - Number(item.SoLuongXuat) < 0) {
+                    throw new Error(`Mặt hàng ${item.MaMatHang} không đủ tồn kho!`);
+                }
 
                 // Insert Chi Tiết Xuất (Bỏ DonGiaXuat vì DB không có)
                 await connection.query(

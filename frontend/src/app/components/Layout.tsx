@@ -39,6 +39,7 @@ function ChangePasswordModal({ open, onClose }: { open: boolean; onClose: () => 
   const [xacNhan, setXacNhan] = useState("");
   const [showOld, setShowOld] = useState(false);
   const [showNew, setShowNew] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState({ type: "", text: "" });
 
@@ -103,8 +104,13 @@ function ChangePasswordModal({ open, onClose }: { open: boolean; onClose: () => 
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Xác nhận mật khẩu mới</label>
-            <input type="password" value={xacNhan} onChange={(e) => setXacNhan(e.target.value)} required
-              className="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Nhập lại mật khẩu mới" />
+            <div className="relative">
+              <input type={showConfirm ? "text" : "password"} value={xacNhan} onChange={(e) => setXacNhan(e.target.value)} required
+                className="block w-full rounded-lg border border-gray-300 px-3 py-2 pr-10 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Nhập lại mật khẩu mới" />
+              <button type="button" onClick={() => setShowConfirm(!showConfirm)} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1">
+                {showConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
           </div>
           <div className="flex justify-end gap-3 pt-2">
             <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Hủy</button>
@@ -120,6 +126,7 @@ function ChangePasswordModal({ open, onClose }: { open: boolean; onClose: () => 
 
 // ============ MODAL HỒ SƠ CÁ NHÂN ============
 function ProfileModal({ open, onClose, user }: { open: boolean; onClose: () => void; user: any }) {
+  const [showId, setShowId] = useState(false);
   if (!open || !user) return null;
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
@@ -139,7 +146,20 @@ function ProfileModal({ open, onClose, user }: { open: boolean; onClose: () => v
           <div className="space-y-3 text-sm">
             <div className="flex justify-between items-center py-2 border-b border-gray-100">
               <span className="text-gray-500">Mã tài khoản:</span>
-              <span className="font-medium text-gray-900">TK-{String(user.id).padStart(3, "0")}</span>
+              <div className="relative flex items-center">
+                <input 
+                  type={showId ? "text" : "password"} 
+                  readOnly 
+                  value={`TK-${String(user.id).padStart(3, "0")}`} 
+                  className="font-medium text-gray-900 text-right bg-gray-50 border border-gray-200 rounded px-2 py-1 pr-8 outline-none w-28" 
+                />
+                <button 
+                  onClick={() => setShowId(!showId)} 
+                  className="absolute right-1 text-gray-500 hover:text-gray-700 p-1"
+                >
+                  {showId ? <EyeOff size={14} /> : <Eye size={14} />}
+                </button>
+              </div>
             </div>
             <div className="flex justify-between items-center py-2 border-b border-gray-100">
               <span className="text-gray-500">Tên đăng nhập:</span>

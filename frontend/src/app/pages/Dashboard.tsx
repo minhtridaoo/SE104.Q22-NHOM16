@@ -1,12 +1,14 @@
 import { useState, useEffect } from "react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from "recharts";
-import { Users, Package, ShoppingCart, TrendingUp, ArrowUpRight, ArrowDownRight } from "lucide-react";
+import { Users, Package, ShoppingCart, TrendingUp, ArrowUpRight, ArrowDownRight, UserPlus, FileOutput, FileInput, FileText } from "lucide-react";
+import { useNavigate } from "react-router";
 import { apiFetch } from "../../../utils/api";
 import type { ThongKe } from "../../../types";
 
 const PIE_COLORS = ['#4F46E5', '#7C3AED', '#2563EB', '#0891B2', '#059669', '#D97706', '#DC2626', '#9333EA'];
 
 export function Dashboard() {
+  const navigate = useNavigate();
   const [stats, setStats] = useState<ThongKe>({ tongDaiLy: 0, tongMatHang: 0, phieuXuatThang: 0, doanhThuThang: 0 });
   const [loading, setLoading] = useState(true);
   const [doanhThuData, setDoanhThuData] = useState<any[]>([]);
@@ -69,6 +71,25 @@ export function Dashboard() {
         <span className="text-sm text-gray-500">
           Tháng {now.getMonth() + 1}/{now.getFullYear()}
         </span>
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <button onClick={() => navigate('/agencies/new')} className="flex flex-col items-center justify-center p-6 bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-200 transition-colors">
+          <UserPlus className="text-blue-600 mb-2" size={32} />
+          <span className="font-semibold text-blue-900">Tiếp nhận đại lý</span>
+        </button>
+        <button onClick={() => navigate('/transactions/export')} className="flex flex-col items-center justify-center p-6 bg-orange-50 hover:bg-orange-100 rounded-lg border border-orange-200 transition-colors">
+          <FileOutput className="text-orange-600 mb-2" size={32} />
+          <span className="font-semibold text-orange-900">Lập phiếu xuất</span>
+        </button>
+        <button onClick={() => navigate('/transactions/receipt')} className="flex flex-col items-center justify-center p-6 bg-green-50 hover:bg-green-100 rounded-lg border border-green-200 transition-colors">
+          <FileInput className="text-green-600 mb-2" size={32} />
+          <span className="font-semibold text-green-900">Lập phiếu thu</span>
+        </button>
+        <button onClick={() => navigate('/reports/sales')} className="flex flex-col items-center justify-center p-6 bg-purple-50 hover:bg-purple-100 rounded-lg border border-purple-200 transition-colors">
+          <FileText className="text-purple-600 mb-2" size={32} />
+          <span className="font-semibold text-purple-900">Báo cáo</span>
+        </button>
       </div>
 
       {/* Stat Cards */}

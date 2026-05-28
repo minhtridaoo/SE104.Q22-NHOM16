@@ -36,6 +36,25 @@ const thamSoController = {
 
             await thamSoModel.updateThamSo(tenThamSo, Number(giaTri));
             
+            // Tự động cập nhật Đơn giá xuất của toàn bộ mặt hàng khi đổi tỷ lệ
+            if (tenThamSo === 'TyLeDonGiaXuat' || tenThamSo === 'TyLeXuat') {
+                const db = require('../config/db');
+                const sql = `
+                    UPDATE MATHANG m
+                    JOIN (
+                        SELECT ct.MaMatHang, ct.DonGiaNhap
+                        FROM CT_PHIEUNHAPHANG ct
+                        INNER JOIN (
+                            SELECT MaMatHang, MAX(SoPhieuNhap) AS MaxPhieu
+                            FROM CT_PHIEUNHAPHANG
+                            GROUP BY MaMatHang
+                        ) latest ON ct.MaMatHang = latest.MaMatHang AND ct.SoPhieuNhap = latest.MaxPhieu
+                    ) AS LatestNhap ON m.MaMatHang = LatestNhap.MaMatHang
+                    SET m.DonGiaXuat = ROUND(LatestNhap.DonGiaNhap * (? / 100));
+                `;
+                await db.query(sql, [Number(giaTri)]);
+            }
+            
             const { ghiLog } = require('../helpers/logger');
             await ghiLog(req.user?.username, 'Thay đổi quy định', `Cập nhật tham số '${tenThamSo}': ${currentValue} ➔ ${Number(giaTri)}`);
 

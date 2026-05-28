@@ -105,7 +105,7 @@ export function SalesReport() {
                     <td className="px-6 py-4 text-gray-500">{i+1}</td>
                     <td className="px-6 py-4 font-medium text-indigo-600">{r.TenDaiLy}</td>
                     <td className="px-6 py-4">{r.SoLuongPhieuXuat}</td>
-                    <td className="px-6 py-4 text-right font-semibold">{new Intl.NumberFormat('vi-VN').format(r.TongTriGia)} ₫</td>
+                    <td className="px-6 py-4 text-right font-semibold">{Number(r.TongTriGia).toLocaleString('vi-VN')} ₫</td>
                     <td className="px-6 py-4 text-right font-medium text-gray-900">{Number(r.TiLe).toFixed(1)}%</td>
                   </tr>
                 ))}

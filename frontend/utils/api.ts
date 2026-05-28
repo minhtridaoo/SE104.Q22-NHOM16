@@ -1,4 +1,4 @@
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || `http://localhost:5000/api`;
 
 export async function apiFetch<T = any>(endpoint: string, options?: RequestInit): Promise<T> {
     // Lấy token từ localStorage (nếu đã đăng nhập)

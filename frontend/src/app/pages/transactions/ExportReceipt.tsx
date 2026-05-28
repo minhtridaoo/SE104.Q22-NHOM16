@@ -99,7 +99,8 @@ export function ExportReceipt() {
   };
 
   const handleQtyChange = (idx: number, value: string) => {
-    const v = value === "" ? "" : parseInt(value) || 0;
+    const parsed = parseInt(value);
+    const v = isNaN(parsed) ? "" : Math.max(0, parsed);
     const n = [...items];
     n[idx].soLuong = v;
     n[idx].thanhTien = (Number(v) || 0) * (Number(n[idx].donGia) || 0);
@@ -207,7 +208,7 @@ export function ExportReceipt() {
                     </span>
                   </td>
                   <td className="px-4 py-2">
-                    <input type="number" min="1" max={item.tonKho} value={item.soLuong} placeholder="0"
+                    <input type="number" min="0" max={item.tonKho} value={item.soLuong} placeholder="0"
                       className={`w-full border rounded text-right px-2 py-1 text-sm ${Number(item.soLuong) > item.tonKho ? 'border-red-400 bg-red-50' : 'border-gray-300'}`}
                       onChange={(e) => handleQtyChange(idx, e.target.value)} />
                     {Number(item.soLuong) > item.tonKho && <p className="text-xs text-red-500 mt-0.5">Vượt tồn kho!</p>}
@@ -236,16 +237,25 @@ export function ExportReceipt() {
             </div>
             <div className="p-3 border-b flex justify-between items-center">
               <span className="font-semibold">Số tiền trả:</span>
-              <input type="number" min="0" value={formData.amountPaid} placeholder="0" onChange={(e) => {
-                const val = e.target.value === "" ? "" : parseInt(e.target.value) || 0;
-                // Chặn ngay trên UI: không cho nhập quá tổng tiền
-                if (typeof val === 'number' && val > totalAmount && totalAmount > 0) {
-                  setFormData({ ...formData, amountPaid: totalAmount });
-                } else {
-                  setFormData({ ...formData, amountPaid: val });
-                }
-              }} className={`border rounded px-2 py-1 text-right w-40 ${amountPaid > totalAmount && totalAmount > 0 ? 'border-red-400 bg-red-50' : 'border-gray-300'}`} />
-              {amountPaid > totalAmount && totalAmount > 0 && <p className="text-xs text-red-500 mt-1">Không được vượt tổng tiền!</p>}
+              <div>
+                <input 
+                  type="text" 
+                  value={formData.amountPaid ? Number(formData.amountPaid).toLocaleString('vi-VN') : ""} 
+                  placeholder="0" 
+                  onChange={(e) => {
+                    const rawValue = e.target.value.replace(/\./g, '');
+                    const val = rawValue === "" ? "" : Math.max(0, parseInt(rawValue) || 0);
+                    // Chặn ngay trên UI: không cho nhập quá tổng tiền
+                    if (typeof val === 'number' && val > totalAmount && totalAmount > 0) {
+                      setFormData({ ...formData, amountPaid: totalAmount });
+                    } else {
+                      setFormData({ ...formData, amountPaid: val });
+                    }
+                  }} 
+                  className={`border rounded px-2 py-1 text-right w-40 ${amountPaid > totalAmount && totalAmount > 0 ? 'border-red-400 bg-red-50' : 'border-gray-300'}`} 
+                />
+                {amountPaid > totalAmount && totalAmount > 0 && <p className="text-xs text-red-500 mt-1 text-right">Không vượt tổng tiền!</p>}
+              </div>
             </div>
             <div className={`p-3 flex justify-between ${remaining > 0 ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700'}`}>
               <span className="font-bold">Còn lại (nợ):</span>

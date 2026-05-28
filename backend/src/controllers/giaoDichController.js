@@ -48,9 +48,9 @@ const giaoDichController = {
                 return res.status(404).json({ error: "Không tìm thấy Đại lý này!" });
             }
 
-            if (thongTinDL.TienNo > thongTinDL.NoToiDa) {
+            if (thongTinDL.TienNo + conLai > thongTinDL.NoToiDa) {
                 return res.status(400).json({
-                    error: `Từ chối xuất hàng! Đại lý đang nợ ${new Intl.NumberFormat('vi-VN').format(thongTinDL.TienNo)} ₫, đã vượt mức tối đa (${new Intl.NumberFormat('vi-VN').format(thongTinDL.NoToiDa)} ₫).`
+                    error: `Từ chối xuất hàng! Nợ hiện tại (${new Intl.NumberFormat('vi-VN').format(thongTinDL.TienNo)} ₫) cộng thêm nợ mới (${new Intl.NumberFormat('vi-VN').format(conLai)} ₫) sẽ vượt mức tối đa (${new Intl.NumberFormat('vi-VN').format(thongTinDL.NoToiDa)} ₫).`
                 });
             }
 

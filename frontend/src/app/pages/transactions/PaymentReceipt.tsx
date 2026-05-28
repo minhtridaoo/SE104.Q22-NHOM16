@@ -85,7 +85,12 @@ export function PaymentReceipt() {
           <div>
             <label className="block text-sm font-medium text-gray-700">Số tiền thu</label>
             <div className="mt-1 relative">
-              <input type="number" value={formData.amount} onChange={(e) => setFormData({...formData, amount: e.target.value === "" ? "" : parseInt(e.target.value) || 0})} placeholder="Nhập số tiền" className="block w-full rounded-md border border-gray-300 px-3 py-2 pr-12 text-right font-medium sm:text-sm" required />
+              <input type="text" value={formData.amount ? new Intl.NumberFormat('vi-VN').format(Number(formData.amount)) : ""} onChange={(e) => {
+                const val = e.target.value.replace(/\./g, '');
+                if (!isNaN(Number(val))) {
+                  setFormData({...formData, amount: val === "" ? "" : parseInt(val) || 0});
+                }
+              }} placeholder="Nhập số tiền" className="block w-full rounded-md border border-gray-300 px-3 py-2 pr-12 text-right font-medium sm:text-sm" required />
               <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none"><span className="text-gray-500 sm:text-sm">VNĐ</span></div>
             </div>
             <p className="mt-1 text-xs text-red-500">QĐ: Số tiền thu không vượt quá số tiền đại lý đang nợ.</p>
