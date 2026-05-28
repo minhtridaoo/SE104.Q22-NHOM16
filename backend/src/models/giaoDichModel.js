@@ -11,7 +11,7 @@ const giaoDichModel = {
             const [thamSoRows] = await connection.query(
                 "SELECT GiaTri FROM THAMSO WHERE TenThamSo = 'TyLeXuat'"
             );
-            const tyLeXuat = thamSoRows.length > 0 ? thamSoRows[0].GiaTri : 1.02;
+            const tyLeXuat = thamSoRows.length > 0 ? thamSoRows[0].GiaTri : 102;
 
             // Insert Phiếu Nhập
             const [phieu] = await connection.query(
@@ -27,8 +27,8 @@ const giaoDichModel = {
                     [soPhieuNhap, item.MaMatHang, item.SoLuongNhap, item.DonGiaNhap, item.ThanhTien]
                 );
 
-                // Cập nhật tăng SoLuongHang + tính DonGiaXuat = DonGiaNhap × TyLeXuat
-                const donGiaXuat = Math.round(item.DonGiaNhap * tyLeXuat);
+                // Cập nhật tăng SoLuongHang + tính DonGiaXuat = DonGiaNhap × (TyLeXuat / 100)
+                const donGiaXuat = Math.round(item.DonGiaNhap * (tyLeXuat / 100));
                 await connection.query(
                     'UPDATE MATHANG SET SoLuongHang = SoLuongHang + ?, DonGiaXuat = ? WHERE MaMatHang = ?',
                     [item.SoLuongNhap, donGiaXuat, item.MaMatHang]
