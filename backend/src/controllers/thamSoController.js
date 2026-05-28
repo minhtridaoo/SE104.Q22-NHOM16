@@ -50,7 +50,7 @@ const thamSoController = {
                             GROUP BY MaMatHang
                         ) latest ON ct.MaMatHang = latest.MaMatHang AND ct.SoPhieuNhap = latest.MaxPhieu
                     ) AS LatestNhap ON m.MaMatHang = LatestNhap.MaMatHang
-                    SET m.DonGiaXuat = ROUND(LatestNhap.DonGiaNhap * (? / 100));
+                    SET m.DonGiaXuat = ROUND(LatestNhap.DonGiaNhap * ?);
                 `;
                 await db.query(sql, [Number(giaTri)]);
             }
