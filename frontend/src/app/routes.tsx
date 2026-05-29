@@ -16,7 +16,6 @@ import { DebtReport } from "./pages/reports/DebtReport";
 import { InventoryReport } from "./pages/reports/InventoryReport";
 import { ActivityLogs } from "./pages/ActivityLogs";
 import { Settings } from "./pages/Settings";
-
 export const router = createBrowserRouter([
   {
     path: "/login",
@@ -31,24 +30,19 @@ export const router = createBrowserRouter([
         Component: Layout,
         children: [
           { index: true, Component: Dashboard },
-          // Agencies
-      { path: "agencies/new", Component: NewAgency },
-      { path: "agencies/list", Component: SearchAgency },
-      // Transactions
-      { path: "transactions/import", Component: ImportReceipt },
-      { path: "transactions/imports", Component: ImportReceiptsList },
-      { path: "transactions/export", Component: ExportReceipt },
-      { path: "transactions/exports", Component: ExportReceiptsList },
-      { path: "transactions/receipt", Component: PaymentReceipt },
-      { path: "transactions/receipts", Component: PaymentReceiptsList },
-      // Reports
-      { path: "reports/sales", Component: SalesReport },
-      { path: "reports/debt", Component: DebtReport },
-      { path: "reports/inventory", Component: InventoryReport },
-      // Logs
-      { path: "logs", Component: ActivityLogs },
-      // Settings
-      { path: "settings", Component: Settings },
+          { path: "agencies/new", Component: NewAgency },
+          { path: "agencies/list", Component: SearchAgency },
+          { path: "transactions/import", Component: ImportReceipt },
+          { path: "transactions/imports", Component: ImportReceiptsList },
+          { path: "transactions/export", Component: ExportReceipt },
+          { path: "transactions/exports", Component: ExportReceiptsList },
+          { path: "transactions/receipt", Component: PaymentReceipt },
+          { path: "transactions/receipts", Component: PaymentReceiptsList },
+          { path: "reports/sales", Component: SalesReport },
+          { path: "reports/debt", Component: DebtReport },
+          { path: "reports/inventory", Component: InventoryReport },
+          { path: "logs", Component: ActivityLogs },
+          { path: "settings", Component: Settings },
         ],
       },
     ],

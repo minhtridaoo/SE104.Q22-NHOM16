@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useAuth } from "../../contexts/AuthContext";
 import { Navigate, useNavigate } from "react-router";
 import { Lock, User } from "lucide-react";
-
 export function Login() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -10,17 +9,14 @@ export function Login() {
   const [loading, setLoading] = useState(false);
   const { login, user } = useAuth();
   const navigate = useNavigate();
-
   // If already logged in, redirect to home
   if (user) {
     return <Navigate to="/" replace />;
   }
-
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setLoading(true);
-
     try {
       await login(username, password);
       navigate("/");
@@ -30,7 +26,6 @@ export function Login() {
       setLoading(false);
     }
   };
-
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
@@ -44,7 +39,6 @@ export function Login() {
           Đăng nhập để vào hệ thống quản lý đại lý
         </p>
       </div>
-
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
         <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10 border border-gray-200">
           <form className="space-y-6" onSubmit={handleLogin}>
@@ -53,7 +47,6 @@ export function Login() {
                 {error}
               </div>
             )}
-            
             <div>
               <label className="block text-sm font-medium text-gray-700">
                 Tài khoản
@@ -72,7 +65,6 @@ export function Login() {
                 />
               </div>
             </div>
-
             <div>
               <label className="block text-sm font-medium text-gray-700">
                 Mật khẩu
@@ -91,7 +83,6 @@ export function Login() {
                 />
               </div>
             </div>
-
             <div>
               <button
                 type="submit"
