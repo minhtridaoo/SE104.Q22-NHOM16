@@ -157,4 +157,8 @@ CREATE TABLE NHATKY (
 INSERT INTO THAMSO (TenThamSo, GiaTri) VALUES 
 ('SoDailyToiDa', 4),
 ('ApDungQDKiemTraSoTienThu', 1),
-('TyLeXuat', 1.02); -- Cập nhật: Sửa typo TyLeXuat -> TiLeXuat
+('TyLeXuat', 1.02); 
+
+-- Cập nhật trạng thái (Đang hoạt động / Ngừng hoạt động)
+ALTER TABLE DAILY
+ADD COLUMN TrangThai TINYINT DEFAULT 1;

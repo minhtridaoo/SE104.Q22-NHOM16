@@ -70,10 +70,22 @@ const danhMucModel = {
   },
   getAllMatHang: async () => {
     const sql = `
-            SELECT m.MaMatHang, m.TenMatHang, m.MaDVT, m.SoLuongHang, m.DonGiaXuat,
-                   d.TenDVT
+            SELECT m.MaMatHang, m.TenMatHang, m.MaDVT, m.DonGiaXuat, d.TenDVT,
+                   GREATEST(0, COALESCE(Nhap.TongNhap, 0) - COALESCE(Xuat.TongXuat, 0)) AS SoLuongHang
             FROM MATHANG m
             LEFT JOIN DVT d ON m.MaDVT = d.MaDVT
+            LEFT JOIN (
+                SELECT ct.MaMatHang, SUM(ct.SoLuongNhap) as TongNhap
+                FROM CT_PHIEUNHAPHANG ct
+                JOIN PHIEUNHAPHANG p ON ct.SoPhieuNhap = p.SoPhieuNhap
+                GROUP BY ct.MaMatHang
+            ) Nhap ON m.MaMatHang = Nhap.MaMatHang
+            LEFT JOIN (
+                SELECT ctx.MaMH, SUM(ctx.SoLuongXuat) as TongXuat
+                FROM CT_PHIEUXUATHANG ctx
+                JOIN PHIEUXUATHANG px ON ctx.SoPhieuXuat = px.SoPhieuXuat
+                GROUP BY ctx.MaMH
+            ) Xuat ON m.MaMatHang = Xuat.MaMH
             ORDER BY m.MaMatHang
         `;
     const [rows] = await db.query(sql);

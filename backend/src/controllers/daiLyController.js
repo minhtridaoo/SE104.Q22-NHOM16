@@ -179,11 +179,6 @@ const daiLyController = {
       return res.status(200).json({ message: "Xóa đại lý thành công!" });
     } catch (error) {
       console.error("Lỗi xóa Đại lý:", error);
-      if (error.code === "ER_ROW_IS_REFERENCED_2") {
-        return res.status(400).json({
-          error: "Không thể xóa! Đại lý này đang có phiếu xuất hoặc phiếu thu.",
-        });
-      }
       return res.status(500).json({ error: "Lỗi Server!" });
     }
   },

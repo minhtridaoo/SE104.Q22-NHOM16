@@ -1,7 +1,7 @@
 const db = require("../config/db");
 const daiLyModel = {
   demSoDaiLyTrongQuan: async (maQuan) => {
-    const sql = "SELECT COUNT(*) as soLuong FROM DAILY WHERE MaQuan = ?";
+    const sql = "SELECT COUNT(*) as soLuong FROM DAILY WHERE MaQuan = ? AND TrangThai = 1";
     const [rows] = await db.query(sql, [maQuan]);
     return rows[0].soLuong;
   },
@@ -24,12 +24,13 @@ const daiLyModel = {
   getDanhSachDaiLy: async () => {
     const sql = `
             SELECT 
-                d.MaDaiLy, d.TenDaiLy, d.DienThoai, d.DiaChi, d.NgayTiepNhan, d.Email, d.TienNo,
+                d.MaDaiLy, d.TenDaiLy, d.DienThoai, d.DiaChi, d.NgayTiepNhan, d.Email, d.TienNo, d.TrangThai,
                 l.MaLoaiDaily, l.LoaiDaily, l.LoaiDaily AS TenLoaiDaily, l.NoToiDa,
                 q.MaQuan, q.TenQuan
             FROM DAILY d
             LEFT JOIN LOAIDAILY l ON d.LoaiDaily = l.MaLoaiDaily
             LEFT JOIN QUAN q ON d.MaQuan = q.MaQuan
+            WHERE d.TrangThai = 1
             ORDER BY d.MaDaiLy DESC
         `;
     const [rows] = await db.query(sql);
@@ -38,7 +39,7 @@ const daiLyModel = {
   timDaiLyTheoId: async (maDaiLy) => {
     const sql = `
             SELECT 
-                d.MaDaiLy, d.TenDaiLy, d.DienThoai, d.DiaChi, d.NgayTiepNhan, d.Email, d.TienNo,
+                d.MaDaiLy, d.TenDaiLy, d.DienThoai, d.DiaChi, d.NgayTiepNhan, d.Email, d.TienNo, d.TrangThai,
                 l.MaLoaiDaily, l.LoaiDaily, l.LoaiDaily AS TenLoaiDaily, l.NoToiDa,
                 q.MaQuan, q.TenQuan
             FROM DAILY d
@@ -67,41 +68,9 @@ const daiLyModel = {
     return result;
   },
   xoaDaiLy: async (maDaiLy) => {
-    const connection = await db.getConnection();
-    try {
-      await connection.beginTransaction();
-      const [phieuXuats] = await connection.query(
-        "SELECT SoPhieuXuat FROM PHIEUXUATHANG WHERE MaDL = ?",
-        [maDaiLy],
-      );
-      for (let px of phieuXuats) {
-        await connection.query(
-          "DELETE FROM CT_PHIEUXUATHANG WHERE SoPhieuXuat = ?",
-          [px.SoPhieuXuat],
-        );
-      }
-      await connection.query("DELETE FROM PHIEUXUATHANG WHERE MaDL = ?", [
-        maDaiLy,
-      ]);
-      await connection.query("DELETE FROM PHIEUTHUTIEN WHERE MaDaiLy = ?", [
-        maDaiLy,
-      ]);
-      await connection.query("DELETE FROM CT_BCDT WHERE MaDaiLy = ?", [
-        maDaiLy,
-      ]);
-      await connection.query("DELETE FROM BCCN WHERE MaDaiLy = ?", [maDaiLy]);
-      const [result] = await connection.query(
-        "DELETE FROM DAILY WHERE MaDaiLy = ?",
-        [maDaiLy],
-      );
-      await connection.commit();
-      return result;
-    } catch (error) {
-      await connection.rollback();
-      throw error;
-    } finally {
-      connection.release();
-    }
+    const sql = "UPDATE DAILY SET TrangThai = 0 WHERE MaDaiLy = ?";
+    const [result] = await db.query(sql, [maDaiLy]);
+    return result;
   },
 };
 module.exports = daiLyModel;
