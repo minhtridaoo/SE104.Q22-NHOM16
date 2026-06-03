@@ -13,7 +13,9 @@ import {
 } from "lucide-react";
 import { Link } from "react-router";
 import { apiFetch } from "../../../../utils/api";
+import { useAuth } from "../../contexts/AuthContext";
 export function ImportReceiptsList() {
+  const { user } = useAuth();
   const [receipts, setReceipts] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedReceipt, setSelectedReceipt] = useState<any>(null);
@@ -342,13 +344,15 @@ export function ImportReceiptsList() {
                           )}
                           <td className="px-6 py-4 text-center">
                             <div className="flex items-center justify-center gap-1">
-                              <button
-                                className="p-1.5 rounded hover:bg-blue-100 text-blue-600"
-                                onClick={() => handleEdit(r)}
-                                title="Sửa"
-                              >
-                                <Edit2 size={16} />
-                              </button>
+                              {user?.role !== "USER" && (
+                                <button
+                                  className="p-1.5 rounded hover:bg-blue-100 text-blue-600"
+                                  onClick={() => handleEdit(r)}
+                                  title="Sửa"
+                                >
+                                  <Edit2 size={16} />
+                                </button>
+                              )}
                               <button
                                 className="p-1.5 rounded hover:bg-blue-100 text-blue-600"
                                 onClick={() => setSelectedReceipt(r)}
@@ -356,13 +360,15 @@ export function ImportReceiptsList() {
                               >
                                 <Eye size={16} />
                               </button>
-                              <button
-                                className="p-1.5 rounded hover:bg-red-100 text-red-600"
-                                onClick={() => setDeleteId(r.SoPhieuNhap)}
-                                title="Xóa phiếu"
-                              >
-                                <Trash2 size={16} />
-                              </button>
+                              {user?.role !== "USER" && (
+                                <button
+                                  className="p-1.5 rounded hover:bg-red-100 text-red-600"
+                                  onClick={() => setDeleteId(r.SoPhieuNhap)}
+                                  title="Xóa phiếu"
+                                >
+                                  <Trash2 size={16} />
+                                </button>
+                              )}
                             </div>
                           </td>
                         </>
@@ -467,14 +473,16 @@ export function ImportReceiptsList() {
               </div>
             </div>
             <div className="p-4 border-t bg-gray-50 flex justify-between">
-              <button
-                onClick={() => {
-                  setDeleteId(selectedReceipt.SoPhieuNhap);
-                }}
-                className="px-4 py-2 text-sm font-medium text-red-600 bg-red-50 border border-red-200 rounded-md hover:bg-red-100 flex items-center gap-2"
-              >
-                <Trash2 size={16} /> Xóa phiếu này
-              </button>
+              {user?.role !== "USER" && (
+                <button
+                  onClick={() => {
+                    setDeleteId(selectedReceipt.SoPhieuNhap);
+                  }}
+                  className="px-4 py-2 text-sm font-medium text-red-600 bg-red-50 border border-red-200 rounded-md hover:bg-red-100 flex items-center gap-2"
+                >
+                  <Trash2 size={16} /> Xóa phiếu này
+                </button>
+              )}
               <button
                 onClick={() => setSelectedReceipt(null)}
                 className="px-4 py-2 bg-white border border-gray-300 rounded-md text-sm"

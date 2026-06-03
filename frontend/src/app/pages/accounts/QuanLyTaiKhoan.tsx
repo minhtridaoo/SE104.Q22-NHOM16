@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { apiFetch } from "../../../../utils/api";
 import { Plus, Trash2, KeyRound } from "lucide-react";
+import { useAuth } from "../../contexts/AuthContext";
 
 interface Account {
   MaTaiKhoan: number;
@@ -9,6 +10,7 @@ interface Account {
 }
 
 export function QuanLyTaiKhoan() {
+  const { user } = useAuth();
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState({ type: "", text: "" });
@@ -60,6 +62,12 @@ export function QuanLyTaiKhoan() {
     }
   };
 
+  const canDelete = (accQuyen: string) => {
+    if (accQuyen === "BOSS") return false;
+    if (accQuyen === "ADMIN" && user?.role !== "BOSS") return false;
+    return true;
+  };
+
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
       <div className="flex justify-between items-center mb-6">
@@ -105,7 +113,7 @@ export function QuanLyTaiKhoan() {
                     </span>
                   </td>
                   <td className="px-6 py-4 text-center">
-                    {acc.Quyen === "ADMIN" ? (
+                    {!canDelete(acc.Quyen) ? (
                       <span className="text-gray-400 text-xs italic">Không thể xóa</span>
                     ) : (
                       <button
@@ -166,7 +174,7 @@ export function QuanLyTaiKhoan() {
                   className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 >
                   <option value="USER">USER (Nhân viên)</option>
-                  <option value="ADMIN">ADMIN (Quản trị)</option>
+                  {user?.role === "BOSS" && <option value="ADMIN">ADMIN (Quản trị)</option>}
                 </select>
               </div>
               <div className="flex justify-end gap-3 pt-4">

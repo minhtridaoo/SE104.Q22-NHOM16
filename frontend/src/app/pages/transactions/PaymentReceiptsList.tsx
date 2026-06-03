@@ -14,7 +14,9 @@ import {
 } from "lucide-react";
 import { Link } from "react-router";
 import { apiFetch } from "../../../../utils/api";
+import { useAuth } from "../../contexts/AuthContext";
 export function PaymentReceiptsList() {
+  const { user } = useAuth();
   const [receipts, setReceipts] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedReceipt, setSelectedReceipt] = useState<any>(null);
@@ -96,11 +98,13 @@ export function PaymentReceiptsList() {
       setMsg({ type: "error", text: err.message });
     }
   };
-  const filtered = receipts.filter((r) =>
-    String(r.TenDaiLy || "")
-      .toLowerCase()
-      .includes(searchTerm.toLowerCase()),
-  );
+  const filtered = receipts.filter((r) => {
+    const term = searchTerm.toLowerCase();
+    const tenDaiLy = String(r.TenDaiLy || "").toLowerCase();
+    const soPhieuThu = String(r.SoPhieuThu || "");
+    const ptSoPhieuThu = `pt-${soPhieuThu}`;
+    return tenDaiLy.includes(term) || soPhieuThu.includes(term) || ptSoPhieuThu.includes(term);
+  });
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
       <div className="flex justify-between items-center mb-6">
@@ -330,13 +334,15 @@ export function PaymentReceiptsList() {
                           )}
                           <td className="px-6 py-4 text-center">
                             <div className="flex items-center justify-center gap-1">
-                              <button
-                                className="p-1.5 rounded hover:bg-blue-100 text-blue-600"
-                                onClick={() => handleEdit(r)}
-                                title="Sửa"
-                              >
-                                <Edit2 size={16} />
-                              </button>
+                              {user?.role !== "USER" && (
+                                <button
+                                  className="p-1.5 rounded hover:bg-blue-100 text-blue-600"
+                                  onClick={() => handleEdit(r)}
+                                  title="Sửa"
+                                >
+                                  <Edit2 size={16} />
+                                </button>
+                              )}
                               <button
                                 className="p-1.5 rounded hover:bg-blue-100 text-blue-600"
                                 onClick={() => setSelectedReceipt(r)}
@@ -344,13 +350,15 @@ export function PaymentReceiptsList() {
                               >
                                 <Eye size={16} />
                               </button>
-                              <button
-                                className="p-1.5 rounded hover:bg-red-100 text-red-600"
-                                onClick={() => setDeleteId(r.SoPhieuThu)}
-                                title="Xóa phiếu"
-                              >
-                                <Trash2 size={16} />
-                              </button>
+                              {user?.role !== "USER" && (
+                                <button
+                                  className="p-1.5 rounded hover:bg-red-100 text-red-600"
+                                  onClick={() => setDeleteId(r.SoPhieuThu)}
+                                  title="Xóa phiếu"
+                                >
+                                  <Trash2 size={16} />
+                                </button>
+                              )}
                             </div>
                           </td>
                         </>
@@ -426,14 +434,16 @@ export function PaymentReceiptsList() {
               </div>
             </div>
             <div className="p-4 border-t bg-gray-50 flex justify-between">
-              <button
-                onClick={() => {
-                  setDeleteId(selectedReceipt.SoPhieuThu);
-                }}
-                className="px-4 py-2 text-sm font-medium text-red-600 bg-red-50 border border-red-200 rounded-md hover:bg-red-100 flex items-center gap-2"
-              >
-                <Trash2 size={16} /> Xóa phiếu thu này
-              </button>
+              {user?.role !== "USER" && (
+                <button
+                  onClick={() => {
+                    setDeleteId(selectedReceipt.SoPhieuThu);
+                  }}
+                  className="px-4 py-2 text-sm font-medium text-red-600 bg-red-50 border border-red-200 rounded-md hover:bg-red-100 flex items-center gap-2"
+                >
+                  <Trash2 size={16} /> Xóa phiếu thu này
+                </button>
+              )}
               <button
                 onClick={() => setSelectedReceipt(null)}
                 className="px-4 py-2 bg-white border border-gray-300 rounded-md text-sm"

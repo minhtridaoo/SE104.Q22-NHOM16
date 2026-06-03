@@ -1,10 +1,10 @@
 const express = require("express");
 const router = express.Router();
 const taiKhoanController = require("../controllers/taiKhoanController");
-const { kiemTraDangNhap, kiemTraAdmin } = require("../middlewares/authMiddleware");
+const { kiemTraDangNhap, kiemTraQuyen } = require("../middlewares/authMiddleware");
 
 router.use(kiemTraDangNhap);
-router.use(kiemTraAdmin);
+router.use(kiemTraQuyen(["BOSS", "ADMIN"]));
 
 router.get("/", taiKhoanController.getDanhSach);
 router.post("/them", taiKhoanController.taoTaiKhoan);

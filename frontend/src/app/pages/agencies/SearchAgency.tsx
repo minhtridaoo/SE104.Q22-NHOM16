@@ -10,7 +10,9 @@ import {
 } from "lucide-react";
 import { apiFetch } from "../../../../utils/api";
 import type { DaiLy, ApiListResponse } from "../../../../types";
+import { useAuth } from "../../contexts/AuthContext";
 export function SearchAgency() {
+  const { user } = useAuth();
   const [agencies, setAgencies] = useState<DaiLy[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterQuan, setFilterQuan] = useState("");
@@ -503,14 +505,16 @@ export function SearchAgency() {
                           )}
                           <td className="px-4 py-4 text-center">
                             <div className="flex items-center justify-center gap-1">
-                              <button
-                                onClick={() => handleEdit(agency)}
-                                className="p-1.5 rounded hover:bg-blue-100 text-blue-600 cursor-pointer"
-                                title="Sửa"
-                              >
-                                <Edit2 size={16} />
-                              </button>
-                              {Number(agency.TienNo || 0) === 0 && (
+                              {user?.role !== "USER" && (
+                                <button
+                                  onClick={() => handleEdit(agency)}
+                                  className="p-1.5 rounded hover:bg-blue-100 text-blue-600 cursor-pointer"
+                                  title="Sửa"
+                                >
+                                  <Edit2 size={16} />
+                                </button>
+                              )}
+                              {user?.role !== "USER" && Number(agency.TienNo || 0) === 0 && (
                                 <button
                                   onClick={() => {
                                     setDeleteId(agency.MaDaiLy);

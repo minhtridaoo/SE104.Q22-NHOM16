@@ -472,76 +472,76 @@ export function Layout() {
     navigate("/login");
   };
   const allNavItems = [
-    { to: "/", icon: <LayoutDashboard size={18} />, label: "Trang chủ", roles: ["ADMIN", "USER"] },
+    { to: "/", icon: <LayoutDashboard size={18} />, label: "Trang chủ", roles: ["BOSS", "ADMIN", "USER"] },
     {
       to: "/agencies/new",
       icon: <UserPlus size={18} />,
       label: "Tiếp nhận đại lý",
-      roles: ["ADMIN", "USER"]
+      roles: ["BOSS", "ADMIN", "USER"]
     },
     {
       to: "/agencies/list",
       icon: <Users size={18} />,
       label: "Danh sách đại lý",
-      roles: ["ADMIN", "USER"]
+      roles: ["BOSS", "ADMIN", "USER"]
     },
     {
       to: "/transactions/import",
       icon: <PackagePlus size={18} />,
       label: "Phiếu nhập hàng",
-      roles: ["ADMIN", "USER"]
+      roles: ["BOSS", "ADMIN", "USER"]
     },
     {
       to: "/transactions/imports",
       icon: <PackageSearch size={18} />,
       label: "Danh sách phiếu nhập",
-      roles: ["ADMIN", "USER"]
+      roles: ["BOSS", "ADMIN", "USER"]
     },
     {
       to: "/transactions/export",
       icon: <Send size={18} />,
       label: "Phiếu xuất hàng",
-      roles: ["ADMIN", "USER"]
+      roles: ["BOSS", "ADMIN", "USER"]
     },
     {
       to: "/transactions/exports",
       icon: <List size={18} />,
       label: "Danh sách phiếu xuất",
-      roles: ["ADMIN", "USER"]
+      roles: ["BOSS", "ADMIN", "USER"]
     },
     {
       to: "/transactions/receipt",
       icon: <Banknote size={18} />,
       label: "Phiếu thu tiền",
-      roles: ["ADMIN", "USER"]
+      roles: ["BOSS", "ADMIN", "USER"]
     },
     {
       to: "/transactions/receipts",
       icon: <Receipt size={18} />,
       label: "Danh sách phiếu thu",
-      roles: ["ADMIN", "USER"]
+      roles: ["BOSS", "ADMIN", "USER"]
     },
     {
       to: "/reports/sales",
       icon: <TrendingUp size={18} />,
       label: "Báo cáo doanh số",
-      roles: ["ADMIN", "USER"]
+      roles: ["BOSS", "ADMIN", "USER"]
     },
     {
       to: "/reports/debt",
       icon: <TrendingDown size={18} />,
       label: "Báo cáo công nợ",
-      roles: ["ADMIN", "USER"]
+      roles: ["BOSS", "ADMIN", "USER"]
     },
     {
       to: "/reports/inventory",
       icon: <Package size={18} />,
       label: "Báo cáo tồn kho",
-      roles: ["ADMIN", "USER"]
+      roles: ["BOSS", "ADMIN", "USER"]
     },
-    { to: "/logs", icon: <FileText size={18} />, label: "Nhật ký hoạt động", roles: ["ADMIN"] },
-    { to: "/settings", icon: <SettingsIcon size={18} />, label: "Quy định", roles: ["ADMIN"] },
-    { to: "/accounts", icon: <UserCog size={18} />, label: "Quản lý tài khoản", roles: ["ADMIN"] },
+    { to: "/logs", icon: <FileText size={18} />, label: "Nhật ký hoạt động", roles: ["BOSS"] },
+    { to: "/settings", icon: <SettingsIcon size={18} />, label: "Quy định", roles: ["BOSS", "ADMIN"] },
+    { to: "/accounts", icon: <UserCog size={18} />, label: "Quản lý tài khoản", roles: ["BOSS", "ADMIN"] },
   ];
   
   const navItems = allNavItems.filter(item => item.roles.includes(user?.role || "USER"));
@@ -551,34 +551,30 @@ export function Layout() {
       {}{" "}
       <div
         className={clsx(
-          "bg-white border-r border-gray-200 flex-shrink-0 transition-all duration-300 overflow-y-auto flex flex-col print:hidden",
+          "bg-white border-r border-gray-200 flex-shrink-0 transition-all duration-300 overflow-y-auto overflow-x-hidden flex flex-col print:hidden",
           sidebarOpen ? "w-64" : "w-16",
         )}
       >
-        {" "}
-        <div className="h-16 px-4 flex items-center justify-between border-b border-gray-200 bg-white sticky top-0 z-10">
-          {" "}
+        <div className={clsx(
+          "h-16 flex items-center border-b border-gray-200 bg-white sticky top-0 z-10",
+          sidebarOpen ? "justify-between px-4" : "justify-center"
+        )}>
           {sidebarOpen && (
             <div className="flex items-center gap-2">
-              {" "}
-              <div className="h-8 w-8 bg-blue-600 rounded-md flex items-center justify-center">
-                {" "}
-                <span className="text-white font-bold text-lg leading-none">
-                  A
-                </span>{" "}
-              </div>{" "}
+              <div className="h-8 w-8 bg-blue-600 rounded-md flex items-center justify-center shrink-0">
+                <span className="text-white font-bold text-sm leading-none">SE</span>
+              </div>
               <h1 className="font-bold text-gray-800 whitespace-nowrap text-sm">
-                Agency Pro Max 16
-              </h1>{" "}
+                SE104.Q22_nhóm 16
+              </h1>
             </div>
-          )}{" "}
+          )}
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="p-1 hover:bg-gray-100 rounded text-gray-500"
+            className="p-1 hover:bg-gray-100 rounded text-gray-500 shrink-0"
           >
-            {" "}
-            <Menu size={20} />{" "}
-          </button>{" "}
+            <Menu size={20} />
+          </button>
         </div>{" "}
         <nav className="flex-1 px-3 py-4 space-y-1">
           {" "}
@@ -590,7 +586,7 @@ export function Layout() {
               title={!sidebarOpen ? item.label : undefined}
               className={({ isActive }) =>
                 clsx(
-                  "flex items-center px-3 py-2.5 rounded-md transition-colors",
+                  "flex items-center px-3 py-2.5 rounded-md transition-colors overflow-hidden",
                   sidebarOpen
                     ? "justify-start gap-3 font-medium"
                     : "justify-center",
@@ -600,11 +596,16 @@ export function Layout() {
                 )
               }
             >
-              {" "}
-              {item.icon} {sidebarOpen && <span>{item.label}</span>}{" "}
+              <div className="flex-shrink-0 flex items-center justify-center w-5">{item.icon}</div>
+              <span className={clsx(
+                "whitespace-nowrap transition-all duration-300",
+                sidebarOpen ? "w-auto opacity-100 ml-3" : "w-0 opacity-0 ml-0 hidden"
+              )}>
+                {item.label}
+              </span>
             </NavLink>
-          ))}{" "}
-        </nav>{" "}
+          ))}
+        </nav>
       </div>{" "}
       {}{" "}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
