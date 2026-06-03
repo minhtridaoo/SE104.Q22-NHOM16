@@ -130,6 +130,21 @@ export function ImportReceipt() {
         type: "success",
         text: "Tuyệt vời! Phiếu nhập hàng đã được lưu và kho hàng đã được cập nhật thành công.",
       });
+      setFormData({ date: new Date().toISOString().split("T")[0] });
+      if (availableItems.length > 0) {
+        const first = availableItems[0];
+        setItems([{
+          id: Date.now(),
+          maMatHang: first.MaMatHang,
+          tenMatHang: first.TenMatHang,
+          tenDVT: first.TenDVT,
+          soLuong: "",
+          donGia: "",
+          thanhTien: 0,
+        }]);
+      } else {
+        setItems([]);
+      }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Lỗi không xác định";
       setMessage({ type: "error", text: msg });

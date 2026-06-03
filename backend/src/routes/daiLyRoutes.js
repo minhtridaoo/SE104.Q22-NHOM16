@@ -1,6 +1,9 @@
 const express = require("express");
 const router = express.Router();
 const daiLyController = require("../controllers/daiLyController");
+const { kiemTraQuyen } = require("../middlewares/authMiddleware");
+
+router.use(kiemTraQuyen(["ADMIN", "SALES"]));
 router.post("/them", daiLyController.tiepNhanDaiLy);
 router.get("/danhsach", daiLyController.traCuuDaiLy);
 router.get("/:id", daiLyController.chiTietDaiLy);

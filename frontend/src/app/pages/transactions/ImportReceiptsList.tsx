@@ -41,19 +41,6 @@ export function ImportReceiptsList() {
     setVisibleColumns(next);
     localStorage.setItem("visibleColumns_ImportReceipts", JSON.stringify(next));
   };
-  const fetchData = async () => {
-    try {
-      const res = await apiFetch<any>("/giaodich/phieunhap/danhsach");
-      setReceipts(res.data || []);
-    } catch (err: any) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-  useEffect(() => {
-    fetchData();
-  }, []);
   const handleDelete = async () => {
     if (!deleteId) return;
     try {
@@ -64,7 +51,7 @@ export function ImportReceiptsList() {
         text: "Xóa phiếu nhập thành công! Tồn kho đã được hoàn trả.",
       });
       if (selectedReceipt?.SoPhieuNhap === deleteId) setSelectedReceipt(null);
-      fetchData();
+      fetchReceipts();
     } catch (err: any) {
       setDeleteId(null);
       setMsg({ type: "error", text: err.message });
@@ -86,14 +73,43 @@ export function ImportReceiptsList() {
       });
       setEditId(null);
       setMsg({ type: "success", text: "Cập nhật phiếu nhập thành công!" });
-      fetchData();
+      fetchReceipts();
     } catch (err: any) {
       setMsg({ type: "error", text: err.message });
     }
   };
-  const filtered = receipts.filter((r) =>
-    String(r.SoPhieuNhap).includes(searchTerm),
-  );
+  const [searchDate, setSearchDate] = useState("");
+
+  const fetchReceipts = async () => {
+    setLoading(true);
+    try {
+      let url = "/giaodich/phieunhap/danhsach";
+      if (searchDate) {
+        url += `?date=${searchDate}`;
+      }
+      const res = await apiFetch<any>(url);
+      setReceipts(res.data || []);
+    } catch (err: any) {
+      setMsg({ type: "error", text: err.message });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchReceipts();
+  }, [searchDate]);
+
+  const filtered = receipts.filter((r) => {
+    const cleanSearch = searchTerm.toUpperCase().replace(/^PN-?/, "");
+    const matchId = String(r.SoPhieuNhap).includes(cleanSearch);
+    const matchItem = r.chiTiet?.some((ct: any) =>
+      ct.TenMatHang.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    return matchId || matchItem;
+  });
+
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
       <div className="flex justify-between items-center mb-6">
@@ -131,8 +147,8 @@ export function ImportReceiptsList() {
                     >
                       <input
                         type="checkbox"
-                        checked={visibleColumns[key]}
-                        onChange={() => toggleColumn(key)}
+                        checked={visibleColumns[key as keyof typeof visibleColumns]}
+                        onChange={() => toggleColumn(key as keyof typeof visibleColumns)}
                         className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
                       />
                       <span className="text-gray-700">{label}</span>
@@ -158,19 +174,36 @@ export function ImportReceiptsList() {
         </div>
       )}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-        <div className="p-4 border-b bg-gray-50 flex items-center justify-between">
+        <div className="p-4 border-b bg-gray-50 flex flex-wrap items-center justify-between gap-4">
           <div className="relative w-72">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md sm:text-sm"
-              placeholder="Tìm kiếm số phiếu..."
+              placeholder="Tìm số phiếu hoặc mặt hàng..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-medium text-gray-700">Ngày lập:</span>
+            <input
+              type="date"
+              className="border border-gray-300 rounded-md px-3 py-2 text-sm"
+              value={searchDate}
+              onChange={(e) => setSearchDate(e.target.value)}
+            />
+            {searchDate && (
+              <button
+                onClick={() => setSearchDate("")}
+                className="text-sm text-red-600 hover:text-red-800 underline"
+              >
+                Bỏ lọc
+              </button>
+            )}
+          </div>
           <span className="text-sm text-gray-500">
-            Tổng: {receipts.length} phiếu
+            Tổng: {filtered.length} phiếu
           </span>
         </div>
         <div className="overflow-x-auto">
@@ -288,7 +321,7 @@ export function ImportReceiptsList() {
                           {visibleColumns.ngayNhap && (
                             <td className="px-6 py-4 text-sm text-gray-500">
                               {new Date(r.NgayLapPhieu).toLocaleDateString(
-                                "vi-VN",
+                                "en-GB",
                               )}
                             </td>
                           )}
@@ -379,7 +412,7 @@ export function ImportReceiptsList() {
                   <p className="text-sm text-gray-500">Ngày lập</p>
                   <p className="font-medium">
                     {new Date(selectedReceipt.NgayLapPhieu).toLocaleDateString(
-                      "vi-VN",
+                      "en-GB",
                     )}
                   </p>
                 </div>

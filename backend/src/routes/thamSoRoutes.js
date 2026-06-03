@@ -1,7 +1,9 @@
 const express = require("express");
 const router = express.Router();
 const thamSoController = require("../controllers/thamSoController");
-const { kiemTraAdmin } = require("../middlewares/authMiddleware");
+const { kiemTraQuyen } = require("../middlewares/authMiddleware");
+
+router.use(kiemTraQuyen(["ADMIN"]));
 router.get("/", thamSoController.getThamSo);
-router.put("/capnhat", kiemTraAdmin, thamSoController.updateThamSo);
+router.put("/capnhat", thamSoController.updateThamSo);
 module.exports = router;

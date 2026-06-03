@@ -421,7 +421,7 @@ export function SearchAgency() {
                           {visibleColumns.ngayTiepNhan && (
                             <td className="px-4 py-4 text-gray-500 text-xs">
                               {new Date(agency.NgayTiepNhan).toLocaleDateString(
-                                "vi-VN",
+                                "en-GB",
                               )}
                             </td>
                           )}
@@ -490,7 +490,7 @@ export function SearchAgency() {
                           {visibleColumns.ngayTiepNhan && (
                             <td className="px-4 py-4">
                               {new Date(agency.NgayTiepNhan).toLocaleDateString(
-                                "vi-VN",
+                                "en-GB",
                               )}
                             </td>
                           )}

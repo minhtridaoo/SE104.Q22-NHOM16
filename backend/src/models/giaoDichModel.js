@@ -115,8 +115,8 @@ const giaoDichModel = {
     const [rows] = await db.query(sql, [maDL]);
     return rows.length > 0 ? rows[0] : null;
   },
-  getDanhSachPhieuNhap: async () => {
-    const sql = `
+  getDanhSachPhieuNhap: async (ngayLap = null) => {
+    let sql = `
             SELECT p.SoPhieuNhap, p.NgayLapPhieu, p.TongTien,
                    ct.MaMatHang, ct.SoLuongNhap, ct.DonGiaNhap, ct.ThanhTien,
                    m.TenMatHang, d.TenDVT
@@ -124,9 +124,14 @@ const giaoDichModel = {
             LEFT JOIN CT_PHIEUNHAPHANG ct ON p.SoPhieuNhap = ct.SoPhieuNhap
             LEFT JOIN MATHANG m ON ct.MaMatHang = m.MaMatHang
             LEFT JOIN DVT d ON m.MaDVT = d.MaDVT
-            ORDER BY p.SoPhieuNhap DESC
         `;
-    const [rows] = await db.query(sql);
+    const params = [];
+    if (ngayLap) {
+      sql += " WHERE DATE(p.NgayLapPhieu) = ?";
+      params.push(ngayLap);
+    }
+    sql += " ORDER BY p.SoPhieuNhap DESC";
+    const [rows] = await db.query(sql, params);
     const phieuMap = {};
     for (let row of rows) {
       if (!phieuMap[row.SoPhieuNhap]) {
@@ -150,8 +155,8 @@ const giaoDichModel = {
     }
     return Object.values(phieuMap);
   },
-  getDanhSachPhieuXuat: async () => {
-    const sql = `
+  getDanhSachPhieuXuat: async (ngayLap = null) => {
+    let sql = `
             SELECT p.SoPhieuXuat, p.MaDL, p.NgayLap, p.TongTien, p.SoTienTra, p.ConLai,
                    dl.TenDaiLy,
                    ct.MaMH, ct.SoLuongXuat, ct.ThanhTien AS ThanhTienCT,
@@ -161,9 +166,14 @@ const giaoDichModel = {
             LEFT JOIN CT_PHIEUXUATHANG ct ON p.SoPhieuXuat = ct.SoPhieuXuat
             LEFT JOIN MATHANG m ON ct.MaMH = m.MaMatHang
             LEFT JOIN DVT d ON m.MaDVT = d.MaDVT
-            ORDER BY p.SoPhieuXuat DESC
         `;
-    const [rows] = await db.query(sql);
+    const params = [];
+    if (ngayLap) {
+      sql += " WHERE DATE(p.NgayLap) = ?";
+      params.push(ngayLap);
+    }
+    sql += " ORDER BY p.SoPhieuXuat DESC";
+    const [rows] = await db.query(sql, params);
     const phieuMap = {};
     for (let row of rows) {
       if (!phieuMap[row.SoPhieuXuat]) {
@@ -202,7 +212,7 @@ const giaoDichModel = {
     return rows;
   },
   getThongKe: async () => {
-    const [daiLy] = await db.query("SELECT COUNT(*) as total FROM DAILY");
+    const [daiLy] = await db.query("SELECT COUNT(*) as total FROM DAILY WHERE TrangThai = 1");
     const [matHang] = await db.query("SELECT COUNT(*) as total FROM MATHANG");
     const [phieuXuat] = await db.query(`
             SELECT COUNT(*) as total, COALESCE(SUM(TongTien), 0) as doanhThu
@@ -268,10 +278,27 @@ const giaoDichModel = {
         throw new Error("Không tìm thấy phiếu xuất!");
       }
       const { MaDL, ConLai } = phieuRows[0];
+      const [daiLyRows] = await connection.query(
+        "SELECT TrangThai FROM DAILY WHERE MaDaiLy = ?",
+        [MaDL],
+      );
+      const trangThaiDL = daiLyRows.length > 0 ? daiLyRows[0].TrangThai : 1;
       const [chiTiet] = await connection.query(
         "SELECT MaMH, SoLuongXuat FROM CT_PHIEUXUATHANG WHERE SoPhieuXuat = ?",
         [soPhieuXuat],
       );
+      if (trangThaiDL === 0) {
+        await connection.query(
+          "DELETE FROM CT_PHIEUXUATHANG WHERE SoPhieuXuat = ?",
+          [soPhieuXuat],
+        );
+        await connection.query(
+          "DELETE FROM PHIEUXUATHANG WHERE SoPhieuXuat = ?",
+          [soPhieuXuat],
+        );
+        await connection.commit();
+        return true;
+      }
       for (let item of chiTiet) {
         await connection.query(
           "UPDATE MATHANG SET SoLuongHang = SoLuongHang + ? WHERE MaMatHang = ?",

@@ -6,8 +6,7 @@ const authMiddleware = {
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
       return res.status(401).json({
-        error:
-          "⛔ Chặn đứng! Bạn chưa đăng nhập, không có quyền sử dụng chức năng này!",
+        error: "Bạn chưa đăng nhập!",
       });
     }
     const token = authHeader.split(" ")[1];
@@ -17,15 +16,24 @@ const authMiddleware = {
       next();
     } catch (err) {
       return res.status(401).json({
-        error: "⛔ Token hết hạn hoặc không hợp lệ! Vui lòng đăng nhập lại.",
+        error: "Token hết hạn hoặc không hợp lệ!",
       });
     }
+  },
+  kiemTraQuyen: (allowedRoles) => {
+    return (req, res, next) => {
+      if (!req.user || !allowedRoles.includes(req.user.quyen)) {
+        return res.status(403).json({
+          error: "Bạn không có quyền thực hiện chức năng này!",
+        });
+      }
+      next();
+    };
   },
   kiemTraAdmin: (req, res, next) => {
     if (!req.user || req.user.quyen !== "ADMIN") {
       return res.status(403).json({
-        error:
-          "⛔ Cảnh báo! Chỉ có Quản trị viên (ADMIN) mới được phép thay đổi quy định!",
+        error: "Chỉ có Quản trị viên (ADMIN) mới được phép!",
       });
     }
     next();

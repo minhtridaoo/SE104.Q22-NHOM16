@@ -16,6 +16,7 @@ import { DebtReport } from "./pages/reports/DebtReport";
 import { InventoryReport } from "./pages/reports/InventoryReport";
 import { ActivityLogs } from "./pages/ActivityLogs";
 import { Settings } from "./pages/Settings";
+import { QuanLyTaiKhoan } from "./pages/accounts/QuanLyTaiKhoan";
 export const router = createBrowserRouter([
   {
     path: "/login",
@@ -43,6 +44,7 @@ export const router = createBrowserRouter([
           { path: "reports/inventory", Component: InventoryReport },
           { path: "logs", Component: ActivityLogs },
           { path: "settings", Component: Settings },
+          { path: "accounts", Component: QuanLyTaiKhoan },
         ],
       },
     ],

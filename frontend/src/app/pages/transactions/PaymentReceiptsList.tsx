@@ -308,7 +308,7 @@ export function PaymentReceiptsList() {
                           {visibleColumns.ngayThu && (
                             <td className="px-6 py-4 text-sm text-gray-500">
                               {new Date(r.NgayThuTien).toLocaleDateString(
-                                "vi-VN",
+                                "en-GB",
                               )}
                             </td>
                           )}
@@ -398,7 +398,7 @@ export function PaymentReceiptsList() {
                 <span className="text-gray-500">Ngày thu:</span>
                 <span className="font-medium">
                   {new Date(selectedReceipt.NgayThuTien).toLocaleDateString(
-                    "vi-VN",
+                    "en-GB",
                   )}
                 </span>
               </div>

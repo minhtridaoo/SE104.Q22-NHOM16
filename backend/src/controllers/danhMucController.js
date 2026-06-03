@@ -29,7 +29,7 @@ const danhMucController = {
     } catch (error) {
       console.error("Lỗi thêm Quận:", error);
       if (error.code === "ER_DUP_ENTRY") {
-        return res.status(400).json({ error: "Quận này đã tồn tại!" });
+        return res.status(400).json({ error: "Tên quận đã tồn tại trong hệ thống, vui lòng chọn tên khác!" });
       }
       return res.status(500).json({ error: "Lỗi Server khi thêm quận!" });
     }
@@ -50,6 +50,9 @@ const danhMucController = {
       return res.status(200).json({ message: "Cập nhật quận thành công!" });
     } catch (error) {
       console.error("Lỗi cập nhật Quận:", error);
+      if (error.code === "ER_DUP_ENTRY") {
+        return res.status(400).json({ error: "Tên quận đã tồn tại trong hệ thống, vui lòng chọn tên khác!" });
+      }
       return res.status(500).json({ error: "Lỗi Server khi cập nhật quận!" });
     }
   },
@@ -107,12 +110,14 @@ const danhMucController = {
       });
     } catch (error) {
       console.error("Lỗi thêm Loại Đại Lý:", error);
+      if (error.code === "ER_DUP_ENTRY") {
+        return res.status(400).json({ error: "Tên loại đại lý đã tồn tại trong hệ thống, vui lòng chọn tên khác!" });
+      }
       return res
         .status(500)
         .json({ error: "Lỗi Server khi thêm loại đại lý!" });
     }
   },
-  // PUT /api/danhmuc/loaidaily/capnhat/:id
   capNhatLoaiDaiLy: async (req, res) => {
     try {
       const { id } = req.params;
@@ -138,12 +143,14 @@ const danhMucController = {
         .json({ message: "Cập nhật loại đại lý thành công!" });
     } catch (error) {
       console.error("Lỗi cập nhật Loại Đại Lý:", error);
+      if (error.code === "ER_DUP_ENTRY") {
+        return res.status(400).json({ error: "Tên loại đại lý đã tồn tại trong hệ thống, vui lòng chọn tên khác!" });
+      }
       return res
         .status(500)
         .json({ error: "Lỗi Server khi cập nhật loại đại lý!" });
     }
   },
-  // DELETE /api/danhmuc/loaidaily/xoa/:id
   xoaLoaiDaiLy: async (req, res) => {
     try {
       const { id } = req.params;
@@ -277,6 +284,9 @@ const danhMucController = {
       });
     } catch (error) {
       console.error("Lỗi thêm Mặt Hàng:", error);
+      if (error.code === "ER_DUP_ENTRY") {
+        return res.status(400).json({ error: "Tên mặt hàng đã tồn tại trong hệ thống, vui lòng chọn tên khác!" });
+      }
       return res.status(500).json({ error: "Lỗi Server khi thêm mặt hàng!" });
     }
   },
@@ -303,6 +313,9 @@ const danhMucController = {
       return res.status(200).json({ message: "Cập nhật mặt hàng thành công!" });
     } catch (error) {
       console.error("Lỗi cập nhật Mặt Hàng:", error);
+      if (error.code === "ER_DUP_ENTRY") {
+        return res.status(400).json({ error: "Tên mặt hàng đã tồn tại trong hệ thống, vui lòng chọn tên khác!" });
+      }
       return res
         .status(500)
         .json({ error: "Lỗi Server khi cập nhật mặt hàng!" });

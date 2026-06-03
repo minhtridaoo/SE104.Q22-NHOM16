@@ -1,6 +1,9 @@
 const express = require("express");
 const router = express.Router();
 const baoCaoController = require("../controllers/baoCaoController");
+const { kiemTraQuyen } = require("../middlewares/authMiddleware");
+
+router.use(kiemTraQuyen(["ADMIN", "USER"]));
 router.post("/doanhthu", baoCaoController.lapBaoCaoDoanhThu);
 router.get("/xem-doanhthu", baoCaoController.xemBaoCaoDoanhThu);
 router.post("/congno", baoCaoController.lapBaoCaoCongNo);

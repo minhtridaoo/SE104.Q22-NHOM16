@@ -43,9 +43,16 @@ export function ExportReceiptsList() {
     setVisibleColumns(next);
     localStorage.setItem("visibleColumns_ExportReceipts", JSON.stringify(next));
   };
-  const fetchData = async () => {
+  const [searchDate, setSearchDate] = useState("");
+  
+  const fetchReceipts = async () => {
+    setLoading(true);
     try {
-      const res = await apiFetch<any>("/giaodich/phieuxuat/danhsach");
+      let url = "/giaodich/phieuxuat/danhsach";
+      if (searchDate) {
+        url += `?date=${searchDate}`;
+      }
+      const res = await apiFetch<any>(url);
       setReceipts(res.data || []);
     } catch (err: any) {
       console.error(err);
@@ -53,9 +60,10 @@ export function ExportReceiptsList() {
       setLoading(false);
     }
   };
+
   useEffect(() => {
-    fetchData();
-  }, []);
+    fetchReceipts();
+  }, [searchDate]);
   const handleDelete = async () => {
     if (!deleteId) return;
     try {
@@ -89,18 +97,25 @@ export function ExportReceiptsList() {
       });
       setEditId(null);
       setMsg({ type: "success", text: "Cập nhật phiếu xuất thành công!" });
-      fetchData();
+      fetchReceipts();
     } catch (err: any) {
       setMsg({ type: "error", text: err.message });
     }
   };
-  const filtered = receipts.filter(
-    (r) =>
-      String(r.TenDaiLy || "")
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase()) ||
-      String(r.SoPhieuXuat).includes(searchTerm),
-  );
+
+  const filtered = receipts.filter((r) => {
+    const cleanSearch = searchTerm.toUpperCase().replace(/^PX-?/, "");
+    const matchId = String(r.SoPhieuXuat).includes(cleanSearch);
+    const matchAgency = String(r.TenDaiLy || "")
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
+    const matchItem = r.chiTiet?.some((ct: any) =>
+      ct.TenMatHang.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    return matchId || matchAgency || matchItem;
+  });
+
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
       <div className="flex justify-between items-center mb-6">
@@ -127,6 +142,7 @@ export function ExportReceiptsList() {
                     Hiển thị cột
                   </div>
                   {Object.entries({
+                    stt: "STT",
                     daiLy: "Đại Lý",
                     ngayXuat: "Ngày Xuất",
                     tongTien: "Tổng Tiền",
@@ -139,8 +155,8 @@ export function ExportReceiptsList() {
                     >
                       <input
                         type="checkbox"
-                        checked={visibleColumns[key]}
-                        onChange={() => toggleColumn(key)}
+                        checked={visibleColumns[key as keyof typeof visibleColumns]}
+                        onChange={() => toggleColumn(key as keyof typeof visibleColumns)}
                         className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
                       />
                       <span className="text-gray-700">{label}</span>
@@ -166,19 +182,36 @@ export function ExportReceiptsList() {
         </div>
       )}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-        <div className="p-4 border-b bg-gray-50 flex items-center justify-between">
-          <div className="relative w-72">
+        <div className="p-4 border-b bg-gray-50 flex flex-wrap items-center justify-between gap-4">
+          <div className="relative w-80">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md sm:text-sm"
-              placeholder="Tìm kiếm theo đại lý hoặc số phiếu..."
+              placeholder="Tìm đại lý, số phiếu hoặc mặt hàng..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-medium text-gray-700">Ngày xuất:</span>
+            <input
+              type="date"
+              className="border border-gray-300 rounded-md px-3 py-2 text-sm"
+              value={searchDate}
+              onChange={(e) => setSearchDate(e.target.value)}
+            />
+            {searchDate && (
+              <button
+                onClick={() => setSearchDate("")}
+                className="text-sm text-red-600 hover:text-red-800 underline"
+              >
+                Bỏ lọc
+              </button>
+            )}
+          </div>
           <span className="text-sm text-gray-500">
-            Tổng: {receipts.length} phiếu
+            Tổng: {filtered.length} phiếu
           </span>
         </div>
         <div className="overflow-x-auto">
@@ -323,7 +356,7 @@ export function ExportReceiptsList() {
                         <>
                           {visibleColumns.ngayXuat && (
                             <td className="px-6 py-4 text-sm text-gray-500">
-                              {new Date(r.NgayLap).toLocaleDateString("vi-VN")}
+                              {new Date(r.NgayLap).toLocaleDateString("en-GB")}
                             </td>
                           )}
                           {visibleColumns.tongTien && (
@@ -421,7 +454,7 @@ export function ExportReceiptsList() {
                   <p className="text-sm text-gray-500">Ngày lập</p>
                   <p className="font-medium">
                     {new Date(selectedReceipt.NgayLap).toLocaleDateString(
-                      "vi-VN",
+                      "en-GB",
                     )}
                   </p>
                 </div>

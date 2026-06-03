@@ -136,7 +136,8 @@ const giaoDichController = {
   },
   getDanhSachPhieuNhap: async (req, res) => {
     try {
-      const data = await giaoDichModel.getDanhSachPhieuNhap();
+      const { date } = req.query;
+      const data = await giaoDichModel.getDanhSachPhieuNhap(date);
       return res.status(200).json({ data });
     } catch (error) {
       console.error("Lỗi lấy DS phiếu nhập:", error);
@@ -145,7 +146,8 @@ const giaoDichController = {
   },
   getDanhSachPhieuXuat: async (req, res) => {
     try {
-      const data = await giaoDichModel.getDanhSachPhieuXuat();
+      const { date } = req.query;
+      const data = await giaoDichModel.getDanhSachPhieuXuat(date);
       return res.status(200).json({ data });
     } catch (error) {
       console.error("Lỗi lấy DS phiếu xuất:", error);

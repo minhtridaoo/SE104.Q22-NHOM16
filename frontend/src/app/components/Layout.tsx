@@ -26,6 +26,7 @@ import {
   Info,
   Package,
   FileText,
+  UserCog,
 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import clsx from "clsx";
@@ -376,7 +377,7 @@ function NotificationPopup({
       items.push({
         id: items.length + 1,
         text: "Chào mừng bạn đến với Agency Pro Max 16!",
-        time: new Date().toLocaleDateString("vi-VN"),
+        time: new Date().toLocaleDateString("en-GB"),
         type: "info",
       });
       setNotifications(items);
@@ -470,66 +471,80 @@ export function Layout() {
     logout();
     navigate("/login");
   };
-  const navItems = [
-    { to: "/", icon: <LayoutDashboard size={18} />, label: "Trang chủ" },
+  const allNavItems = [
+    { to: "/", icon: <LayoutDashboard size={18} />, label: "Trang chủ", roles: ["ADMIN", "USER"] },
     {
       to: "/agencies/new",
       icon: <UserPlus size={18} />,
       label: "Tiếp nhận đại lý",
+      roles: ["ADMIN", "USER"]
     },
     {
       to: "/agencies/list",
       icon: <Users size={18} />,
       label: "Danh sách đại lý",
+      roles: ["ADMIN", "USER"]
     },
     {
       to: "/transactions/import",
       icon: <PackagePlus size={18} />,
       label: "Phiếu nhập hàng",
+      roles: ["ADMIN", "USER"]
     },
     {
       to: "/transactions/imports",
       icon: <PackageSearch size={18} />,
       label: "Danh sách phiếu nhập",
+      roles: ["ADMIN", "USER"]
     },
     {
       to: "/transactions/export",
       icon: <Send size={18} />,
       label: "Phiếu xuất hàng",
+      roles: ["ADMIN", "USER"]
     },
     {
       to: "/transactions/exports",
       icon: <List size={18} />,
       label: "Danh sách phiếu xuất",
+      roles: ["ADMIN", "USER"]
     },
     {
       to: "/transactions/receipt",
       icon: <Banknote size={18} />,
       label: "Phiếu thu tiền",
+      roles: ["ADMIN", "USER"]
     },
     {
       to: "/transactions/receipts",
       icon: <Receipt size={18} />,
       label: "Danh sách phiếu thu",
+      roles: ["ADMIN", "USER"]
     },
     {
       to: "/reports/sales",
       icon: <TrendingUp size={18} />,
       label: "Báo cáo doanh số",
+      roles: ["ADMIN", "USER"]
     },
     {
       to: "/reports/debt",
       icon: <TrendingDown size={18} />,
       label: "Báo cáo công nợ",
+      roles: ["ADMIN", "USER"]
     },
     {
       to: "/reports/inventory",
       icon: <Package size={18} />,
       label: "Báo cáo tồn kho",
+      roles: ["ADMIN", "USER"]
     },
-    { to: "/logs", icon: <FileText size={18} />, label: "Nhật ký hoạt động" },
-    { to: "/settings", icon: <SettingsIcon size={18} />, label: "Quy định" },
+    { to: "/logs", icon: <FileText size={18} />, label: "Nhật ký hoạt động", roles: ["ADMIN"] },
+    { to: "/settings", icon: <SettingsIcon size={18} />, label: "Quy định", roles: ["ADMIN"] },
+    { to: "/accounts", icon: <UserCog size={18} />, label: "Quản lý tài khoản", roles: ["ADMIN"] },
   ];
+  
+  const navItems = allNavItems.filter(item => item.roles.includes(user?.role || "USER"));
   return (
     <div className="flex h-screen w-full bg-gray-50 overflow-hidden text-sm">
       {" "}
