@@ -109,7 +109,7 @@ export function QuanLyTaiKhoan() {
                   <td className="px-6 py-4 font-medium text-gray-900">{acc.TenDangNhap}</td>
                   <td className="px-6 py-4">
                     <span className={`px-2 py-1 rounded text-xs font-medium ${acc.Quyen === "ADMIN" ? "bg-blue-100 text-blue-700" : "bg-gray-100 text-gray-700"}`}>
-                      {acc.Quyen}
+                      {acc.Quyen === "BOSS" ? "Sếp tổng" : acc.Quyen === "ADMIN" ? "Quản trị viên" : "Nhân viên"}
                     </span>
                   </td>
                   <td className="px-6 py-4 text-center">
@@ -173,8 +173,8 @@ export function QuanLyTaiKhoan() {
                   onChange={(e) => setFormData({ ...formData, quyen: e.target.value })}
                   className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 >
-                  <option value="USER">USER (Nhân viên)</option>
-                  {user?.role === "BOSS" && <option value="ADMIN">ADMIN (Quản trị)</option>}
+                  <option value="USER">Nhân viên</option>
+                  {user?.role === "BOSS" && <option value="ADMIN">Quản trị viên</option>}
                 </select>
               </div>
               <div className="flex justify-end gap-3 pt-4">

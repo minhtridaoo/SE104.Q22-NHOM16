@@ -11,6 +11,7 @@ import {
   SlidersHorizontal,
   Edit2,
   Check,
+  ArrowUpDown,
 } from "lucide-react";
 import { Link } from "react-router";
 import { apiFetch } from "../../../../utils/api";
@@ -23,6 +24,7 @@ export function PaymentReceiptsList() {
   const [loading, setLoading] = useState(true);
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [msg, setMsg] = useState({ type: "", text: "" });
+  const [sortDesc, setSortDesc] = useState(true);
   // Columns visibility state
   const [showColumnDropdown, setShowColumnDropdown] = useState(false);
   const [visibleColumns, setVisibleColumns] = useState<Record<string, boolean>>(
@@ -105,6 +107,13 @@ export function PaymentReceiptsList() {
     const ptSoPhieuThu = `pt-${soPhieuThu}`;
     return tenDaiLy.includes(term) || soPhieuThu.includes(term) || ptSoPhieuThu.includes(term);
   });
+
+  const sorted = [...filtered].sort((a, b) => {
+    const dateA = new Date(a.NgayThuTien).getTime();
+    const dateB = new Date(b.NgayThuTien).getTime();
+    return sortDesc ? dateB - dateA : dateA - dateB;
+  });
+
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
       <div className="flex justify-between items-center mb-6">
@@ -180,8 +189,19 @@ export function PaymentReceiptsList() {
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-medium text-gray-700">Sắp xếp:</span>
+            <button
+              onClick={() => setSortDesc(!sortDesc)}
+              className="p-2 border border-gray-300 rounded-md hover:bg-gray-50 flex items-center gap-1 text-sm text-gray-700"
+              title="Đảo chiều sắp xếp"
+            >
+              <ArrowUpDown size={16} />
+              {sortDesc ? "Mới nhất" : "Cũ nhất"}
+            </button>
+          </div>
           <span className="text-sm text-gray-500">
-            Tổng: {receipts.length} phiếu
+            Tổng: {sorted.length} phiếu
           </span>
         </div>
         <div className="overflow-x-auto">
@@ -222,8 +242,8 @@ export function PaymentReceiptsList() {
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
-                {filtered.length > 0 ? (
-                  filtered.map((r: any, i: number) => (
+                {sorted.length > 0 ? (
+                  sorted.map((r: any, i: number) => (
                     <tr
                       key={r.SoPhieuThu}
                       className="hover:bg-gray-50 transition-colors"

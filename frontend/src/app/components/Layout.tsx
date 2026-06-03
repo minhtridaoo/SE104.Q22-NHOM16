@@ -256,7 +256,7 @@ function ProfileModal({
             </div>{" "}
             <h3 className="text-lg font-bold text-gray-900">{user.username}</h3>{" "}
             <span className="text-sm text-gray-500 mt-0.5">
-              {user.role === "ADMIN" ? "Quản trị viên" : "Nhân viên"}
+              {user.role === "BOSS" ? "Sếp tổng" : user.role === "ADMIN" ? "Quản trị viên" : "Nhân viên"}
             </span>{" "}
           </div>{" "}
           <div className="space-y-3 text-sm">
@@ -299,8 +299,7 @@ function ProfileModal({
                     : "bg-gray-100 text-gray-700",
                 )}
               >
-                {" "}
-                {user.role === "ADMIN" ? "ADMIN" : "USER"}{" "}
+                {user.role === "BOSS" ? "Sếp tổng" : user.role === "ADMIN" ? "Quản trị viên" : "Nhân viên"}
               </span>{" "}
             </div>{" "}
           </div>{" "}
@@ -665,7 +664,7 @@ export function Layout() {
                     {user?.username || "Admin"}{" "}
                   </span>{" "}
                   <span className="text-xs text-gray-500">
-                    {user?.role === "ADMIN" ? "Quản trị viên" : "Nhân viên"}
+                    {user?.role === "BOSS" ? "Sếp tổng" : user?.role === "ADMIN" ? "Quản trị viên" : "Nhân viên"}
                   </span>{" "}
                 </div>{" "}
                 <ChevronDown
@@ -684,7 +683,7 @@ export function Layout() {
                       {user?.username || "Admin"}{" "}
                     </p>{" "}
                     <p className="text-xs text-gray-500 truncate">
-                      {user?.role === "ADMIN" ? "Quản trị viên" : "Nhân viên"}
+                      {user?.role === "BOSS" ? "Sếp tổng" : user?.role === "ADMIN" ? "Quản trị viên" : "Nhân viên"}
                     </p>{" "}
                   </div>{" "}
                   <div className="py-1">
@@ -710,18 +709,18 @@ export function Layout() {
                       {" "}
                       <Key size={16} className="text-gray-400" /> Đổi mật
                       khẩu{" "}
-                    </button>{" "}
-                    <button
-                      onClick={() => {
-                        setUserMenuOpen(false);
-                        navigate("/settings");
-                      }}
-                      className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2 transition-colors"
-                    >
-                      {" "}
-                      <SettingsIcon size={16} className="text-gray-400" /> Cài
-                      đặt hệ thống{" "}
-                    </button>{" "}
+                    </button>
+                    {user?.role !== "USER" && (
+                      <button
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          navigate("/settings");
+                        }}
+                        className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2 transition-colors"
+                      >
+                        <SettingsIcon size={16} className="text-gray-400" /> Cài đặt hệ thống
+                      </button>
+                    )}
                   </div>{" "}
                   <div className="py-1 border-t border-gray-100">
                     {" "}
