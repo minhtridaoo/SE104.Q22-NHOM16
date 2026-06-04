@@ -1,5 +1,5 @@
 -- 1. Khởi tạo Database
-CREATE DATABASE IF NOT EXISTS QuanLyDaiLy;
+CREATE DATABASE IF NOT EXISTS QuanLyDaiLy CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE QuanLyDaiLy;
 
 -- 2. Bảng QUẬN

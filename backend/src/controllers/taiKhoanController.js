@@ -15,8 +15,8 @@ const taiKhoanController = {
       if (!tenDangNhap || !matKhau || !quyen) {
         return res.status(400).json({ error: "Thiếu thông tin" });
       }
-      if (tenDangNhap.length < 4 || matKhau.length < 4) {
-        return res.status(400).json({ error: "Tên đăng nhập và mật khẩu phải có từ 4 ký tự trở lên" });
+      if (matKhau.length < 4) {
+        return res.status(400).json({ error: "Mật khẩu phải có từ 4 ký tự trở lên" });
       }
       if (quyen !== "ADMIN" && quyen !== "USER") {
         return res.status(400).json({ error: "Quyền không hợp lệ" });

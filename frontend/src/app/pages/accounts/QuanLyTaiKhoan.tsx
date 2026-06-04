@@ -39,8 +39,8 @@ export function QuanLyTaiKhoan() {
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     setModalMsg({ type: "", text: "" });
-    if (formData.tenDangNhap.length < 4 || formData.matKhau.length < 4) {
-      setModalMsg({ type: "error", text: "Tên đăng nhập và mật khẩu phải có từ 4 ký tự trở lên" });
+    if (formData.matKhau.length < 4) {
+      setModalMsg({ type: "error", text: "Mật khẩu phải có từ 4 ký tự trở lên" });
       return;
     }
     try {
