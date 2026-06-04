@@ -12,11 +12,16 @@ const authController = {
           .status(400)
           .json({ error: "Thiếu tên đăng nhập hoặc mật khẩu!" });
       }
+      if (matKhau.length < 4) {
+        return res
+          .status(400)
+          .json({ error: "Mật khẩu phải có ít nhất 4 ký tự!" });
+      }
       const userTonTai = await authModel.timTaiKhoan(tenDangNhap);
       if (userTonTai) {
         return res
           .status(400)
-          .json({ error: "Tên đăng nhập này đã có người sử dụng!" });
+          .json({ error: "Tên đăng nhập này đã tồn tại trong hệ thống!" });
       }
       await authModel.taoTaiKhoan(tenDangNhap, matKhau);
       await ghiLog(

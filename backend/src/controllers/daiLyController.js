@@ -18,17 +18,17 @@ const daiLyController = {
         maQuan,
         email,
       } = req.body;
+
+      // 1. Kiểm tra rỗng và định dạng
       if (
         !isNotEmpty(tenDaiLy) ||
         !loaiDaily ||
         !maQuan ||
         !isNotEmpty(email)
       ) {
-        return res
-          .status(400)
-          .json({
-            error: "Thiếu thông tin bắt buộc (Tên, Loại, Quận, Email)!",
-          });
+        return res.status(400).json({
+          error: "Thiếu thông tin bắt buộc (Tên, Loại, Quận, Email)!",
+        });
       }
       if (!isValidEmail(email)) {
         return res
@@ -36,12 +36,12 @@ const daiLyController = {
           .json({ error: "Email không hợp lệ! Vui lòng kiểm tra lại." });
       }
       if (dienThoai && !isValidPhone(dienThoai)) {
-        return res
-          .status(400)
-          .json({
-            error: "Số điện thoại không hợp lệ! (10-15 ký tự, chỉ chứa số)",
-          });
+        return res.status(400).json({
+          error: "Số điện thoại không hợp lệ! (10-15 ký tự, chỉ chứa số)",
+        });
       }
+
+      // 2. Kiểm tra quy định số lượng đại lý tối đa trong quận
       const soDaiLyHienTai = await daiLyModel.demSoDaiLyTrongQuan(maQuan);
       const soDaiLyToiDa =
         (await thamSoModel.getGiaTriThamSo("SoDailyToiDa")) || 4;
@@ -50,6 +50,64 @@ const daiLyController = {
           error: `Vi phạm QĐ1: Quận này đã đạt mức tối đa ${soDaiLyToiDa} đại lý!`,
         });
       }
+
+      // 3. CHỐT CHẶN: Kiểm tra trùng Email
+      const existingByEmail = await daiLyModel.timDaiLyTheoEmail(
+        email.trim().toLowerCase(),
+      );
+      if (existingByEmail) {
+        return res
+          .status(400)
+          .json({ error: "Email này đã được đăng ký cho một đại lý khác!" });
+      }
+
+      // 4. CHỐT CHẶN: Kiểm tra trùng Số điện thoại
+      if (dienThoai) {
+        console.log("=== BẮT ĐẦU GIAO TIẾP CONTROLLER & MODEL ===");
+        console.log(
+          "1. Controller chuẩn bị gửi biến dienThoai có giá trị là:",
+          dienThoai,
+          "(Kiểu dữ liệu:",
+          typeof dienThoai,
+          ")",
+        );
+
+        // Gọi sang Model
+        const existingByPhone =
+          await daiLyModel.timDaiLyTheoDienThoai(dienThoai);
+
+        console.log(
+          "2. Model phản hồi lại cho Controller kết quả là:",
+          existingByPhone,
+        );
+        console.log("==============================================");
+
+        if (existingByPhone) {
+          return res.status(400).json({
+            error: "Số điện thoại này đã được sử dụng bởi đại lý khác!",
+          });
+        }
+      } else {
+        console.log(
+          "⚠️ Controller nhận thấy biến dienThoai bị rỗng, BỎ QUA GỌI MODEL!",
+        );
+      }
+
+      // 5. CHỐT CHẶN: Kiểm tra trùng Địa chỉ trong cùng Quận
+      if (diaChi) {
+        const existingByAddress = await daiLyModel.timDaiLyTheoDiaChiVaQuan(
+          diaChi,
+          maQuan,
+        );
+        if (existingByAddress) {
+          return res.status(400).json({
+            error:
+              "Địa chỉ này đã tồn tại trong cùng quận, vui lòng kiểm tra lại!",
+          });
+        }
+      }
+
+      // 6. Pass qua hết các ải thì mới cho Insert vào DB
       const result = await daiLyModel.themDaiLy({
         LoaiDaily: loaiDaily,
         TenDaiLy: tenDaiLy.trim(),
@@ -59,25 +117,27 @@ const daiLyController = {
         MaQuan: maQuan,
         Email: email.trim().toLowerCase(),
       });
+
       await ghiLog(
         req.user?.username,
         "Tiếp nhận đại lý",
         `Tiếp nhận đại lý mới: ${tenDaiLy.trim()} (Mã: ${result.insertId})`,
       );
+
       return res.status(201).json({
-        message: "Tuyệt vời! Đã tiếp nhận đại lý thành công!",
+        message: "Đã tiếp nhận đại lý thành công!",
         idMoi: result.insertId,
       });
     } catch (error) {
       console.error("Lỗi Tiếp Nhận Đại Lý:", error);
       if (error.code === "ER_DUP_ENTRY") {
-        return res
-          .status(400)
-          .json({
-            error: "Lỗi: Email này đã được đăng ký cho một đại lý khác!",
-          });
+        return res.status(400).json({
+          error: "Lỗi: Email này đã được đăng ký cho một đại lý khác!",
+        });
       }
-      return res.status(500).json({ error: "Lỗi Server Backend!" });
+      return res
+        .status(500)
+        .json({ error: error.message || "Lỗi Server Backend!" });
     }
   },
   traCuuDaiLy: async (req, res) => {
