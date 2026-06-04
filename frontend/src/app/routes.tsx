@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router";
 import { Layout } from "./components/Layout";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { RoleProtectedRoute } from "./components/RoleProtectedRoute";
 import { Login } from "./pages/auth/Login";
 import { Dashboard } from "./pages/Dashboard";
 import { NewAgency } from "./pages/agencies/NewAgency";
@@ -39,8 +40,8 @@ export const router = createBrowserRouter([
           { path: "transactions/exports", Component: ExportReceiptsList },
           { path: "transactions/receipt", Component: PaymentReceipt },
           { path: "transactions/receipts", Component: PaymentReceiptsList },
-          { path: "reports/sales", Component: SalesReport },
-          { path: "reports/debt", Component: DebtReport },
+          { path: "reports/sales", element: <RoleProtectedRoute allowedRoles={["BOSS", "ADMIN"]}><SalesReport /></RoleProtectedRoute> },
+          { path: "reports/debt", element: <RoleProtectedRoute allowedRoles={["BOSS", "ADMIN"]}><DebtReport /></RoleProtectedRoute> },
           { path: "reports/inventory", Component: InventoryReport },
           { path: "logs", Component: ActivityLogs },
           { path: "settings", Component: Settings },

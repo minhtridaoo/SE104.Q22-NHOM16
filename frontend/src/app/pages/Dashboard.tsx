@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { apiFetch } from "../../../utils/api";
 import type { ThongKe } from "../../../types";
+import { useAuth } from "../contexts/AuthContext";
 const PIE_COLORS = [
   "#4F46E5",
   "#7C3AED",
@@ -33,6 +34,8 @@ const PIE_COLORS = [
   "#9333EA",
 ];
 export function Dashboard() {
+  const { user } = useAuth();
+  const role = user?.role;
   const [stats, setStats] = useState<ThongKe>({
     tongDaiLy: 0,
     tongMatHang: 0,
@@ -45,36 +48,40 @@ export function Dashboard() {
   useEffect(() => {
     (async () => {
       try {
-        const data = await apiFetch<ThongKe>("/giaodich/thongke");
-        setStats(data);
+        if (role !== "USER") {
+          const data = await apiFetch<ThongKe>("/giaodich/thongke");
+          setStats(data);
+        }
         const now = new Date();
-        try {
-          const dt = await apiFetch<any[]>(
-            `/baocao/xem-doanhthu?thang=${now.getMonth() + 1}&nam=${now.getFullYear()}`,
-          );
-          if (dt && dt.length > 0) {
-            const formatted = dt.map((item) => ({
-              ...item,
-              TongTriGia: Number(item.TongTriGia || 0),
-              TiLe: Number(item.TiLe || 0),
-            }));
-            setDoanhThuData(formatted);
-          }
-        } catch {}
-        try {
-          const cn = await apiFetch<any[]>(
-            `/baocao/xem-congno?thang=${now.getMonth() + 1}&nam=${now.getFullYear()}`,
-          );
-          if (cn && cn.length > 0) {
-            const formatted = cn.map((item) => ({
-              ...item,
-              NoDau: Number(item.NoDau || 0),
-              PhatSinh: Number(item.PhatSinh || 0),
-              NoCuoi: Number(item.NoCuoi || 0),
-            }));
-            setCongNoData(formatted);
-          }
-        } catch {}
+        if (role !== "USER") {
+          try {
+            const dt = await apiFetch<any[]>(
+              `/baocao/xem-doanhthu?thang=${now.getMonth() + 1}&nam=${now.getFullYear()}`,
+            );
+            if (dt && dt.length > 0) {
+              const formatted = dt.map((item) => ({
+                ...item,
+                TongTriGia: Number(item.TongTriGia || 0),
+                TiLe: Number(item.TiLe || 0),
+              }));
+              setDoanhThuData(formatted);
+            }
+          } catch (e) {}
+          try {
+            const cn = await apiFetch<any[]>(
+              `/baocao/xem-congno?thang=${now.getMonth() + 1}&nam=${now.getFullYear()}`,
+            );
+            if (cn && cn.length > 0) {
+              const formatted = cn.map((item) => ({
+                ...item,
+                NoDau: Number(item.NoDau || 0),
+                PhatSinh: Number(item.PhatSinh || 0),
+                NoCuoi: Number(item.NoCuoi || 0),
+              }));
+              setCongNoData(formatted);
+            }
+          } catch (e) {}
+        }
       } catch (err) {
         console.error(err);
       } finally {
@@ -105,7 +112,10 @@ export function Dashboard() {
       bg: "bg-orange-50",
       border: "border-orange-100",
     },
-    {
+  ];
+
+  if (role !== "USER") {
+    statCards.push({
       label: "Doanh thu tháng",
       value:
         new Intl.NumberFormat("vi-VN", { notation: "compact" }).format(
@@ -114,8 +124,9 @@ export function Dashboard() {
       icon: <TrendingUp className="text-green-500" size={20} />,
       bg: "bg-green-50",
       border: "border-green-100",
-    },
-  ];
+    });
+  }
+
   const now = new Date();
   return (
     <div className="space-y-6">
@@ -148,124 +159,123 @@ export function Dashboard() {
         ))}
       </div>
       {}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-          <h3 className="font-semibold text-gray-900 mb-4">
-            📊 Doanh thu theo đại lý
-            <span className="text-sm font-normal text-gray-500 ml-2">
-              Tháng {now.getMonth() + 1}/{now.getFullYear()}
-            </span>
-          </h3>
-          {doanhThuData.length > 0 ? (
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={doanhThuData}
-                  margin={{ top: 5, right: 5, left: 5, bottom: 5 }}
-                >
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    vertical={false}
-                    stroke="#f0f0f0"
-                  />
-                  <XAxis
-                    dataKey="TenDaiLy"
-                    tick={{ fontSize: 11 }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    tickFormatter={(v) => `${(v / 1000000).toFixed(0)}M`}
-                    tick={{ fontSize: 11 }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <Tooltip
-                    formatter={(v: number) => [
-                      `${new Intl.NumberFormat("vi-VN").format(v)} ₫`,
-                      "Doanh thu",
-                    ]}
-                    contentStyle={{
-                      borderRadius: "8px",
-                      border: "1px solid #e5e7eb",
-                      boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
-                    }}
-                  />
-                  <Bar
-                    dataKey="TongTriGia"
-                    fill="#4F46E5"
-                    radius={[6, 6, 0, 0]}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          ) : (
-            <div className="h-64 flex items-center justify-center text-gray-400 text-sm">
-              <div className="text-center">
-                <BarChart className="mx-auto mb-2 text-gray-300" />
-                <p>Chưa có dữ liệu báo cáo doanh thu tháng này.</p>
-                <p className="text-xs mt-1">
-                  Vào <strong>Báo cáo doanh số</strong> để lập báo cáo.
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
-        {}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-          <h3 className="font-semibold text-gray-900 mb-4">
-            🥧 Tỷ lệ doanh thu
-            <span className="text-sm font-normal text-gray-500 ml-2">
-              Tháng {now.getMonth() + 1}/{now.getFullYear()}
-            </span>
-          </h3>
-          {doanhThuData.length > 0 ? (
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
+      {role !== "USER" && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <h3 className="font-semibold text-gray-900 mb-4">
+              📊 Doanh thu theo đại lý
+              <span className="text-sm font-normal text-gray-500 ml-2">
+                Tháng {now.getMonth() + 1}/{now.getFullYear()}
+              </span>
+            </h3>
+            {doanhThuData.length > 0 ? (
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
                     data={doanhThuData}
-                    dataKey="TongTriGia"
-                    nameKey="TenDaiLy"
-                    cx="50%"
-                    cy="50%"
-                    outerRadius={90}
-                    innerRadius={50}
-                    paddingAngle={2}
-                    label={(props) => {
-                      if (!props) return "";
-                      const name = props.name || "";
-                      const percentVal = props.percent
-                        ? (props.percent * 100).toFixed(1)
-                        : "0.0";
-                      return `${name} (${percentVal}%)`;
-                    }}
-                    labelLine={true}
+                    margin={{ top: 5, right: 5, left: 5, bottom: 5 }}
                   >
-                    {doanhThuData.map((_, i) => (
-                      <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    formatter={(v: number) => [
-                      `${new Intl.NumberFormat("vi-VN").format(v)} ₫`,
-                      "Doanh thu",
-                    ]}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-          ) : (
-            <div className="h-64 flex items-center justify-center text-gray-400 text-sm">
-              <div className="text-center">
-                <p>Chưa có dữ liệu.</p>
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      vertical={false}
+                      stroke="#f0f0f0"
+                    />
+                    <XAxis
+                      dataKey="TenDaiLy"
+                      tick={{ fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      tickFormatter={(v) => `${(v / 1000000).toFixed(0)}M`}
+                      tick={{ fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip
+                      formatter={(v: number) => [
+                        `${new Intl.NumberFormat("vi-VN").format(v)} ₫`,
+                        "Doanh thu",
+                      ]}
+                      contentStyle={{
+                        borderRadius: "8px",
+                        border: "1px solid #e5e7eb",
+                        boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
+                      }}
+                    />
+                    <Bar
+                      dataKey="TongTriGia"
+                      fill="#4F46E5"
+                      radius={[6, 6, 0, 0]}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
               </div>
-            </div>
-          )}
+            ) : (
+              <div className="h-64 flex items-center justify-center text-gray-400 text-sm">
+                <div className="text-center">
+                  <BarChart className="mx-auto mb-2 text-gray-300" />
+                  <p>Chưa có dữ liệu báo cáo doanh thu tháng này.</p>
+                  <p className="text-xs mt-1">
+                    Vào <strong>Báo cáo doanh số</strong> để lập báo cáo.
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <h3 className="font-semibold text-gray-900 mb-4">
+              🥧 Tỷ lệ doanh thu
+              <span className="text-sm font-normal text-gray-500 ml-2">
+                Tháng {now.getMonth() + 1}/{now.getFullYear()}
+              </span>
+            </h3>
+            {doanhThuData.length > 0 ? (
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={doanhThuData}
+                      dataKey="TongTriGia"
+                      nameKey="TenDaiLy"
+                      cx="50%"
+                      cy="50%"
+                      outerRadius={90}
+                      innerRadius={50}
+                      paddingAngle={2}
+                      label={(props) => {
+                        if (!props) return "";
+                        const name = props.name || "";
+                        const percentVal = props.percent
+                          ? (props.percent * 100).toFixed(1)
+                          : "0.0";
+                        return `${name} (${percentVal}%)`;
+                      }}
+                      labelLine={true}
+                    >
+                      {doanhThuData.map((_, i) => (
+                        <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      formatter={(v: number) => [
+                        `${new Intl.NumberFormat("vi-VN").format(v)} ₫`,
+                        "Doanh thu",
+                      ]}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <div className="h-64 flex items-center justify-center text-gray-400 text-sm">
+                <div className="text-center">
+                  <p>Chưa có dữ liệu.</p>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
-      {}
+      )}
       {congNoData.length > 0 && (
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
           <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">

@@ -524,13 +524,13 @@ export function Layout() {
       to: "/reports/sales",
       icon: <TrendingUp size={18} />,
       label: "Báo cáo doanh số",
-      roles: ["BOSS", "ADMIN", "USER"]
+      roles: ["BOSS", "ADMIN"]
     },
     {
       to: "/reports/debt",
       icon: <TrendingDown size={18} />,
       label: "Báo cáo công nợ",
-      roles: ["BOSS", "ADMIN", "USER"]
+      roles: ["BOSS", "ADMIN"]
     },
     {
       to: "/reports/inventory",
