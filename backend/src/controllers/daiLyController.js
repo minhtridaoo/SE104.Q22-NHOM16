@@ -1,5 +1,6 @@
 const daiLyModel = require("../models/daiLyModel");
 const thamSoModel = require("../models/thamSoModel");
+const db = require("../config/db");
 const {
   isValidEmail,
   isValidPhone,
@@ -41,6 +42,12 @@ const daiLyController = {
           .json({
             error: "Số điện thoại không hợp lệ! (10-15 ký tự, chỉ chứa số)",
           });
+      }
+      if (diaChi) {
+        const [addressExists] = await db.query("SELECT 1 FROM DAILY WHERE DiaChi = ? AND MaQuan = ? AND TrangThai = 1", [diaChi.trim(), maQuan]);
+        if (addressExists.length > 0) {
+          return res.status(400).json({ error: "Địa chỉ này tại quận này đã có đại lý hoạt động" });
+        }
       }
       const soDaiLyHienTai = await daiLyModel.demSoDaiLyTrongQuan(maQuan);
       const soDaiLyToiDa =

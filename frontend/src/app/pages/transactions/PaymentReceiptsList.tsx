@@ -25,7 +25,7 @@ export function PaymentReceiptsList() {
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [msg, setMsg] = useState({ type: "", text: "" });
   const [sortDesc, setSortDesc] = useState(true);
-  // Columns visibility state
+
   const [showColumnDropdown, setShowColumnDropdown] = useState(false);
   const [visibleColumns, setVisibleColumns] = useState<Record<string, boolean>>(
     () => {
@@ -49,9 +49,11 @@ export function PaymentReceiptsList() {
       JSON.stringify(next),
     );
   };
+  const [filterDate, setFilterDate] = useState("");
   const fetchData = async () => {
     try {
-      const res = await apiFetch<any>("/giaodich/phieuthu/danhsach");
+      const url = filterDate ? `/giaodich/phieuthu/danhsach?date=${filterDate}` : "/giaodich/phieuthu/danhsach";
+      const res = await apiFetch<any>(url);
       setReceipts(res.data || []);
     } catch (err: any) {
       console.error(err);
@@ -61,7 +63,7 @@ export function PaymentReceiptsList() {
   };
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [filterDate]);
   const handleDelete = async () => {
     if (!deleteId) return;
     try {
@@ -179,15 +181,35 @@ export function PaymentReceiptsList() {
       )}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
         <div className="p-4 border-b bg-gray-50 flex items-center justify-between">
-          <div className="relative w-72">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-            <input
-              type="text"
-              className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md sm:text-sm"
-              placeholder="Tìm kiếm theo đại lý..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
+          <div className="flex items-center gap-4 w-full md:w-auto">
+            <div className="relative w-full md:w-72">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <input
+                type="text"
+                className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md sm:text-sm"
+                placeholder="Tìm kiếm theo đại lý..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            <div className="flex items-center gap-2 border border-gray-300 rounded-md px-3 py-2 bg-white">
+              <span className="text-sm text-gray-500 whitespace-nowrap">Ngày:</span>
+              <input
+                type="date"
+                value={filterDate}
+                onChange={(e) => setFilterDate(e.target.value)}
+                className="text-sm text-gray-700 outline-none bg-transparent"
+              />
+              {filterDate && (
+                <button
+                  onClick={() => setFilterDate("")}
+                  className="text-gray-400 hover:text-red-500 transition-colors"
+                  title="Xóa bộ lọc ngày"
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
           </div>
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium text-gray-700">Sắp xếp:</span>

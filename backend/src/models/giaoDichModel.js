@@ -200,15 +200,20 @@ const giaoDichModel = {
     }
     return Object.values(phieuMap);
   },
-  getDanhSachPhieuThu: async () => {
-    const sql = `
+  getDanhSachPhieuThu: async (ngayThu = null) => {
+    let sql = `
             SELECT p.SoPhieuThu, p.MaDaiLy, p.NgayThuTien, p.SoTienThu,
                    dl.TenDaiLy, dl.TienNo AS TienNoHienTai
             FROM PHIEUTHUTIEN p
             LEFT JOIN DAILY dl ON p.MaDaiLy = dl.MaDaiLy
-            ORDER BY p.SoPhieuThu DESC
         `;
-    const [rows] = await db.query(sql);
+    const params = [];
+    if (ngayThu) {
+      sql += " WHERE DATE(p.NgayThuTien) = ?";
+      params.push(ngayThu);
+    }
+    sql += " ORDER BY p.SoPhieuThu DESC";
+    const [rows] = await db.query(sql, params);
     return rows;
   },
   getThongKe: async () => {

@@ -16,6 +16,8 @@ export function QuanLyTaiKhoan() {
   const [msg, setMsg] = useState({ type: "", text: "" });
   
   const [showModal, setShowModal] = useState(false);
+  const [modalMsg, setModalMsg] = useState({ type: "", text: "" });
+  const [deleteId, setDeleteId] = useState<number | null>(null);
   const [formData, setFormData] = useState({ tenDangNhap: "", matKhau: "", quyen: "USER" });
 
   const fetchAccounts = async () => {
@@ -36,7 +38,11 @@ export function QuanLyTaiKhoan() {
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    setMsg({ type: "", text: "" });
+    setModalMsg({ type: "", text: "" });
+    if (formData.tenDangNhap.length < 4 || formData.matKhau.length < 4) {
+      setModalMsg({ type: "error", text: "Tên đăng nhập và mật khẩu phải có từ 4 ký tự trở lên" });
+      return;
+    }
     try {
       await apiFetch("/taikhoan/them", {
         method: "POST",
@@ -47,18 +53,20 @@ export function QuanLyTaiKhoan() {
       setFormData({ tenDangNhap: "", matKhau: "", quyen: "USER" });
       fetchAccounts();
     } catch (error: any) {
-      setMsg({ type: "error", text: error.message });
+      setModalMsg({ type: "error", text: error.message });
     }
   };
 
-  const handleDelete = async (id: number) => {
-    if (!window.confirm("Bạn có chắc chắn muốn xóa tài khoản này?")) return;
+  const confirmDelete = async () => {
+    if (deleteId === null) return;
     try {
-      await apiFetch(`/taikhoan/xoa/${id}`, { method: "DELETE" });
+      await apiFetch(`/taikhoan/xoa/${deleteId}`, { method: "DELETE" });
       setMsg({ type: "success", text: "Xóa tài khoản thành công!" });
+      setDeleteId(null);
       fetchAccounts();
     } catch (error: any) {
       setMsg({ type: "error", text: error.message });
+      setDeleteId(null);
     }
   };
 
@@ -76,7 +84,10 @@ export function QuanLyTaiKhoan() {
           Quản lý tài khoản
         </h1>
         <button
-          onClick={() => setShowModal(true)}
+          onClick={() => {
+            setShowModal(true);
+            setModalMsg({ type: "", text: "" });
+          }}
           className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2 text-sm font-medium"
         >
           <Plus size={18} /> Thêm tài khoản
@@ -117,7 +128,7 @@ export function QuanLyTaiKhoan() {
                       <span className="text-gray-400 text-xs italic">Không thể xóa</span>
                     ) : (
                       <button
-                        onClick={() => handleDelete(acc.MaTaiKhoan)}
+                        onClick={() => setDeleteId(acc.MaTaiKhoan)}
                         className="p-1.5 rounded hover:bg-red-100 text-red-600"
                         title="Xóa tài khoản"
                       >
@@ -144,6 +155,11 @@ export function QuanLyTaiKhoan() {
               <h2 className="text-lg font-bold text-gray-900">Thêm tài khoản mới</h2>
             </div>
             <form onSubmit={handleCreate} className="p-6 space-y-4">
+              {modalMsg.text && (
+                <div className={`px-4 py-3 rounded-md text-sm ${modalMsg.type === "success" ? "bg-green-50 text-green-700 border border-green-200" : "bg-red-50 text-red-700 border border-red-200"}`}>
+                  {modalMsg.text}
+                </div>
+              )}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Tên đăng nhập</label>
                 <input
@@ -193,6 +209,35 @@ export function QuanLyTaiKhoan() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {deleteId !== null && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-sm overflow-hidden">
+            <div className="p-6">
+              <h3 className="font-bold text-gray-900 mb-2">
+                Xác nhận xóa tài khoản
+              </h3>
+              <p className="text-sm text-gray-500 mb-6">
+                Bạn có chắc chắn muốn xóa tài khoản này không? Hành động này không thể hoàn tác.
+              </p>
+              <div className="flex justify-end gap-3">
+                <button
+                  onClick={() => setDeleteId(null)}
+                  className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+                >
+                  Hủy
+                </button>
+                <button
+                  onClick={confirmDelete}
+                  className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700"
+                >
+                  Xác nhận xóa
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

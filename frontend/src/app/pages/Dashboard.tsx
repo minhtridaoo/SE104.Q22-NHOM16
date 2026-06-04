@@ -48,10 +48,8 @@ export function Dashboard() {
   useEffect(() => {
     (async () => {
       try {
-        if (role !== "USER") {
-          const data = await apiFetch<ThongKe>("/giaodich/thongke");
-          setStats(data);
-        }
+        const data = await apiFetch<ThongKe>("/giaodich/thongke");
+        setStats(data);
         const now = new Date();
         if (role !== "USER") {
           try {
