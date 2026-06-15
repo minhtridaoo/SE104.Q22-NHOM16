@@ -561,10 +561,10 @@ export function Layout() {
           {sidebarOpen && (
             <div className="flex items-center gap-2">
               <div className="h-8 w-8 bg-blue-600 rounded-md flex items-center justify-center shrink-0">
-                <span className="text-white font-bold text-sm leading-none">SE</span>
+                <span className="text-white font-bold text-sm leading-none">APM</span>
               </div>
               <h1 className="font-bold text-gray-800 whitespace-nowrap text-sm">
-                SE104.Q22_nhóm 16
+                Agency Pro Max 16
               </h1>
             </div>
           )}

@@ -762,6 +762,10 @@ function UnitPriceRatioTab() {
     if (tyLeXuat) setRatio(String(Number(tyLeXuat.GiaTri) * 100));
   }, [tyLeXuat]);
   const handleSave = async () => {
+    if (Number(ratio) < 100) {
+      setMsg({ type: "error", text: "Tỷ lệ xuất phải >= 100%" });
+      return;
+    }
     try {
       await apiFetch("/thamso/capnhat", {
         method: "PUT",

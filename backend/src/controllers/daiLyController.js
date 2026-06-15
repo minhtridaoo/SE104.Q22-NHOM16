@@ -36,12 +36,18 @@ const daiLyController = {
           .status(400)
           .json({ error: "Email không hợp lệ! Vui lòng kiểm tra lại." });
       }
-      if (dienThoai && !isValidPhone(dienThoai)) {
-        return res
-          .status(400)
-          .json({
-            error: "Số điện thoại không hợp lệ! (10-15 ký tự, chỉ chứa số)",
-          });
+      if (dienThoai) {
+        if (!isValidPhone(dienThoai)) {
+          return res
+            .status(400)
+            .json({
+              error: "Số điện thoại không hợp lệ! (10-15 ký tự, chỉ chứa số)",
+            });
+        }
+        const [phoneExists] = await db.query("SELECT 1 FROM DAILY WHERE DienThoai = ? AND TrangThai = 1", [dienThoai.trim()]);
+        if (phoneExists.length > 0) {
+          return res.status(400).json({ error: "Đã trùng số điện thoại đã tồn tại" });
+        }
       }
       if (diaChi) {
         const [addressExists] = await db.query("SELECT 1 FROM DAILY WHERE DiaChi = ? AND MaQuan = ? AND TrangThai = 1", [diaChi.trim(), maQuan]);
@@ -129,8 +135,14 @@ const daiLyController = {
       if (!isValidEmail(email)) {
         return res.status(400).json({ error: "Email không hợp lệ!" });
       }
-      if (dienThoai && !isValidPhone(dienThoai)) {
-        return res.status(400).json({ error: "Số điện thoại không hợp lệ!" });
+      if (dienThoai) {
+        if (!isValidPhone(dienThoai)) {
+          return res.status(400).json({ error: "Số điện thoại không hợp lệ!" });
+        }
+        const [phoneExists] = await db.query("SELECT 1 FROM DAILY WHERE DienThoai = ? AND MaDaiLy != ? AND TrangThai = 1", [dienThoai.trim(), id]);
+        if (phoneExists.length > 0) {
+          return res.status(400).json({ error: "Đã trùng số điện thoại đã tồn tại" });
+        }
       }
       const existing = await daiLyModel.timDaiLyTheoId(id);
       if (!existing) {

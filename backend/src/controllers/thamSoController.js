@@ -25,6 +25,9 @@ const thamSoController = {
       if (Number(giaTri) < 0) {
         return res.status(400).json({ error: "Giá trị không được âm!" });
       }
+      if (tenThamSo === "TyLeXuat" && Number(giaTri) < 1) {
+        return res.status(400).json({ error: "Tỷ lệ xuất phải >= 100%!" });
+      }
       const currentValue = await thamSoModel.getGiaTriThamSo(tenThamSo);
       if (currentValue === null) {
         return res
